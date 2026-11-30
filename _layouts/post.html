@@ -1,0 +1,49 @@
+---
+layout: default
+---
+{% assign words = page.content | strip_html | number_of_words %}
+{% assign minutes = words | divided_by: 200 | at_least: 1 %}
+<article class="post">
+  <header class="post-header">
+    <div class="post-kicker">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d %b %Y" }}</time>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <span>{{ minutes }} min de lectura</span>
+    </div>
+
+    <h1 class="post-h1">{{ page.title }}</h1>
+
+    {% if page.description %}
+    <p class="post-lead">{{ page.description }}</p>
+    {% endif %}
+
+    {% if page.tags.size > 0 %}
+    <ul class="tags">
+      {% for tag in page.tags %}<li>#{{ tag }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </header>
+
+  <div class="prose">
+    {{ content }}
+  </div>
+
+  {% if page.previous or page.next %}
+  <footer class="post-footer">
+    <nav class="post-nav" aria-label="Otros posts">
+      {% if page.previous %}
+      <a class="prev" href="{{ page.previous.url | relative_url }}">
+        <span class="dir">← anterior</span>
+        <span class="t">{{ page.previous.title }}</span>
+      </a>
+      {% endif %}
+      {% if page.next %}
+      <a class="next" href="{{ page.next.url | relative_url }}">
+        <span class="dir">siguiente →</span>
+        <span class="t">{{ page.next.title }}</span>
+      </a>
+      {% endif %}
+    </nav>
+  </footer>
+  {% endif %}
+</article>

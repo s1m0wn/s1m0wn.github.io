@@ -1,0 +1,19 @@
+---
+layout: home
+title: ""
+description: "Notas de seguridad ofensiva, CTF y análisis de bajo nivel."
+---
+
+<section class="section">
+  <h2 class="section-title"><span class="hash">#</span> últimos posts</h2>
+
+  <div class="post-list">
+    {% for post in site.posts limit: 5 %}
+      {% include post-card.html post=post %}
+    {% endfor %}
+  </div>
+
+  {% if site.posts.size > 5 %}
+  <p class="more"><a href="{{ '/posts/' | relative_url }}">ver los {{ site.posts.size }} posts →</a></p>
+  {% endif %}
+</section>

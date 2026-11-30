@@ -1,0 +1,27 @@
+:root {
+  --bg: #070a0e;
+  --bg-2: #0a0f15;
+  --panel: #0c1219;
+  --panel-2: #0f161e;
+  --line: #18212c;
+  --line-2: #222e3b;
+
+  --fg: #d4dfeb;
+  --fg-dim: #93a3b3;
+  --fg-faint: #6b7c8b;
+
+  --acc: #35e08a;
+  --acc-dim: #2aa06a;
+  --acc-soft: rgba(53, 224, 138, 0.08);
+  --acc-line: rgba(53, 224, 138, 0.28);
+
+  --cyan: #7fdbff;
+  --violet: #c4a7ff;
+  --amber: #ffc46b;
+  --danger: #ff6b6b;
+
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --wrap: 840px;
+  --radius: 10px;
+}

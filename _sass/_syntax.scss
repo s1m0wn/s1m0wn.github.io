@@ -1,0 +1,85 @@
+// ─────────────────────────────────────────────────────────────
+//  Rouge token colours — matched to the site palette
+// ─────────────────────────────────────────────────────────────
+
+.highlight {
+  .hll { background-color: rgba(255, 255, 255, 0.05); }
+
+  .c, .c1, .cm, .cs, .cp, .cpf, .ch {
+    color: #5c6b78;
+    font-style: italic;
+  }
+
+  .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow {
+    color: var(--violet);
+  }
+
+  .s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sx, .sr, .ss, .dl {
+    color: #9ee4a6;
+  }
+
+  .m, .mf, .mh, .mi, .mo, .mb, .mx, .il, .na, .nt {
+    color: var(--amber);
+  }
+
+  .nf, .fm, .nc, .nn, .no, .ne {
+    color: var(--cyan);
+  }
+
+  .nb, .bp, .nd, .ni, .nl, .py, .nv, .vc, .vg, .vi, .vm {
+    color: #b6cbd9;
+  }
+
+  .o, .p, .w {
+    color: #8ea3b3;
+  }
+
+  .gh, .gu {
+    color: var(--violet);
+    font-weight: 700;
+  }
+
+  .gd {
+    color: #ff8f8f;
+    background-color: rgba(255, 107, 107, 0.1);
+  }
+
+  .gi {
+    color: var(--acc);
+    background-color: rgba(53, 224, 138, 0.1);
+  }
+
+  .gr {
+    color: var(--danger);
+  }
+
+  .gt {
+    color: var(--danger);
+  }
+
+  .err {
+    color: var(--danger);
+    background-color: rgba(255, 107, 107, 0.08);
+  }
+
+  .ge {
+    font-style: italic;
+  }
+
+  .gs {
+    font-weight: 700;
+  }
+
+  .go {
+    color: #6f8291;
+  }
+
+  .gp {
+    color: #6f8291;
+  }
+
+  .cs {
+    color: #5c6b78;
+    background-color: transparent;
+  }
+}

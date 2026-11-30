@@ -1,0 +1,25 @@
+---
+layout: default
+---
+<section class="hero">
+  <div class="term">
+    <div class="term-bar" aria-hidden="true">
+      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+      <span class="term-title">{{ site.author.name }}@gh: ~</span>
+    </div>
+    <div class="term-body">
+      <p class="term-cmd"><span class="prompt">$</span> whoami</p>
+      <p class="term-out is-name">{{ site.author.name }}</p>
+
+      <p class="term-cmd"><span class="prompt">$</span> cat /etc/motd</p>
+      <p class="term-out">{{ site.description | strip_newlines | normalize_whitespace }}</p>
+
+      <p class="term-cmd"><span class="prompt">$</span> cat ~/.plan</p>
+      <p class="term-out is-plan">aprender <span class="dim">·</span> documentar <span class="dim">·</span> repetir</p>
+
+      <p class="term-cmd term-blink"><span class="prompt">$</span> <span class="caret" aria-hidden="true"></span></p>
+    </div>
+  </div>
+</section>
+
+{{ content }}

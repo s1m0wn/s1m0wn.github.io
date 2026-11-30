@@ -1,0 +1,16 @@
+---
+layout: plain
+title: posts
+permalink: /posts/
+description: "Todos los posts, de lo más nuevo a lo más viejo."
+---
+
+<div class="post-list">
+  {% for post in site.posts %}
+    {% include post-card.html post=post %}
+  {% endfor %}
+</div>
+
+{% if site.posts.size == 0 %}
+<p class="more">Todavía no hay nada escrito. <a href="{{ '/about/' | relative_url }}">¿quién soy?</a></p>
+{% endif %}
