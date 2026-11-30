@@ -2,24 +2,147 @@
 layout: default
 ---
 <section class="hero">
-  <div class="term">
-    <div class="term-bar" aria-hidden="true">
-      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
-      <span class="term-title">{{ site.author.name }}@gh: ~</span>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="kicker">
+        <span class="dot-live" aria-hidden="true"></span>
+        offensive security · writeups · <em>c-137</em>
+      </p>
+
+      <h1 class="hero-h1">
+        <span class="line">rompo cosas.</span>
+        <span class="line line-2">después las <span class="accent">explico</span>.</span>
+      </h1>
+
+      <p class="hero-lead">{{ page.description | default: site.description }}</p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ '/posts/' | relative_url }}">leer los writeups</a>
+        <a class="btn" href="https://github.com/{{ site.github_username }}" rel="me noopener">
+          github
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg>
+        </a>
+      </div>
+
+      <p class="status">
+        <span><b>{{ site.posts.size }}</b> writeups</span>
+        <span class="sep" aria-hidden="true">/</span>
+        {% if site.posts.size > 0 %}
+        <span>último <b>{{ site.posts.first.date | date: "%d.%m.%y" }}</b></span>
+        <span class="sep" aria-hidden="true">/</span>
+        {% endif %}
+        <span><b>buenos aires</b>, ar</span>
+      </p>
     </div>
-    <div class="term-body">
-      <p class="term-cmd"><span class="prompt">$</span> whoami</p>
-      <p class="term-out is-name">{{ site.author.name }}</p>
 
-      <p class="term-cmd"><span class="prompt">$</span> cat /etc/motd</p>
-      <p class="term-out">{{ site.description | strip_newlines | normalize_whitespace }}</p>
-
-      <p class="term-cmd"><span class="prompt">$</span> cat ~/.plan</p>
-      <p class="term-out is-plan">aprender <span class="dim">·</span> documentar <span class="dim">·</span> repetir</p>
-
-      <p class="term-cmd term-blink"><span class="prompt">$</span> <span class="caret" aria-hidden="true"></span></p>
+    <div class="hero-visual">
+      {% include portal.html %}
     </div>
   </div>
 </section>
 
-{{ content }}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-num" aria-hidden="true">01</span>
+      <h2 class="sec-title">writeups</h2>
+      <span class="sec-rule" aria-hidden="true"></span>
+      <a class="sec-link" href="{{ '/posts/' | relative_url }}">todos →</a>
+    </div>
+
+    {% if site.posts.size > 0 %}
+      {% assign latest = site.posts.first %}
+      {% assign lwords = latest.content | strip_html | number_of_words %}
+      {% assign lminutes = lwords | divided_by: 200 | at_least: 1 %}
+
+      <article class="featured">
+        <div class="featured-meta">
+          <span class="tag-new">último</span>
+          <time datetime="{{ latest.date | date_to_xmlschema }}">{{ latest.date | date: "%Y-%m-%d" }}</time>
+          <span>{{ lminutes }} min de lectura</span>
+        </div>
+
+        <div class="featured-main">
+          <h3 class="featured-title"><a href="{{ latest.url | relative_url }}">{{ latest.title }}</a></h3>
+          <p class="featured-excerpt">
+            {{ latest.description | default: latest.excerpt | strip_html | normalize_whitespace | truncate: 200 }}
+          </p>
+          {% if latest.tags.size > 0 %}
+          <ul class="tags">
+            {% for tag in latest.tags %}<li>#{{ tag }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <a class="featured-arrow" href="{{ latest.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12 12 4M6 4h6v6"/></svg>
+        </a>
+      </article>
+
+      {% if site.posts.size > 1 %}
+      <div class="post-list">
+        {% for post in site.posts offset: 1 limit: 4 %}
+          {% capture idx %}0{{ forloop.index | plus: 1 }}{% endcapture %}
+          {% include post-card.html post=post idx=idx %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% else %}
+      <p class="post-excerpt">Todavía no hay nada publicado. El portal está calibrando.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-num" aria-hidden="true">02</span>
+      <h2 class="sec-title">laboratorio</h2>
+      <span class="sec-rule" aria-hidden="true"></span>
+    </div>
+
+    <dl class="facts">
+      <div>
+        <dt>foco</dt>
+        <dd>pwn <span>·</span> reversing <span>·</span> web</dd>
+      </div>
+      <div>
+        <dt>herramientas</dt>
+        <dd>ghidra <span>·</span> pwntools <span>·</span> gdb</dd>
+      </div>
+      <div>
+        <dt>escribiendo</dt>
+        <dd>
+          {% if site.posts.size > 0 %}
+          <a href="{{ site.posts.first.url | relative_url }}">{{ site.posts.first.title | truncate: 46 }}</a>
+          {% else %}
+          <span>algo nuevo</span>
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-num" aria-hidden="true">03</span>
+      <h2 class="sec-title">sobre mí</h2>
+      <span class="sec-rule" aria-hidden="true"></span>
+    </div>
+
+    <div class="about-strip">
+      <div class="label">
+        {{ site.author.name }}<br>
+        <span class="dim">buenos aires, ar</span><br>
+        <a href="https://github.com/{{ site.github_username }}" rel="me noopener">github ↗</a>
+      </div>
+      <div class="body">
+        <p>Escribo para que el próximo que se trabe con lo mismo no tenga que empezar de cero.</p>
+        <p>Estudio seguridad ofensiva y juego CTFs. Acá queda el razonamiento completo, los callejones sin salida incluidos: qué probé, por qué no funcionó y en qué momento cambió todo.</p>
+        <a class="sec-link" href="{{ '/about/' | relative_url }}">más sobre mí →</a>
+      </div>
+    </div>
+  </div>
+</section>

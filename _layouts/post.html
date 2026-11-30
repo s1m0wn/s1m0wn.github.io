@@ -3,12 +3,20 @@ layout: default
 ---
 {% assign words = page.content | strip_html | number_of_words %}
 {% assign minutes = words | divided_by: 200 | at_least: 1 %}
+
+<div class="progress" aria-hidden="true"><span data-progress></span></div>
+
 <article class="post">
-  <header class="post-header">
+  <header class="wrap">
+    <div class="post-header">
     <div class="post-kicker">
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d %b %Y" }}</time>
-      <span class="dot-sep" aria-hidden="true">·</span>
+      <span class="sep" aria-hidden="true">/</span>
       <span>{{ minutes }} min de lectura</span>
+      {% if page.tags.size > 0 %}
+      <span class="sep kicker-tags" aria-hidden="true">/</span>
+      <span class="kicker-tags">{{ page.tags | join: " · " }}</span>
+      {% endif %}
     </div>
 
     <h1 class="post-h1">{{ page.title }}</h1>
@@ -22,28 +30,41 @@ layout: default
       {% for tag in page.tags %}<li>#{{ tag }}</li>{% endfor %}
     </ul>
     {% endif %}
+    </div>
   </header>
 
-  <div class="prose">
-    {{ content }}
+  <div class="wrap">
+    <div class="post-body">
+      <div class="prose">
+        {{ content }}
+      </div>
+      <aside class="toc" aria-label="En esta página" hidden>
+        <p class="toc-title">en esta página</p>
+        <ol data-toc></ol>
+      </aside>
+    </div>
   </div>
 
-  {% if page.previous or page.next %}
-  <footer class="post-footer">
-    <nav class="post-nav" aria-label="Otros posts">
-      {% if page.previous %}
-      <a class="prev" href="{{ page.previous.url | relative_url }}">
-        <span class="dir">← anterior</span>
-        <span class="t">{{ page.previous.title }}</span>
-      </a>
+  <div class="wrap">
+    <footer class="post-foot">
+      <p class="post-end">// fin del writeup</p>
+
+      {% if page.previous or page.next %}
+      <nav class="post-nav" aria-label="Otros writeups">
+        {% if page.previous %}
+        <a class="prev" href="{{ page.previous.url | relative_url }}">
+          <span class="dir">← anterior</span>
+          <span class="t">{{ page.previous.title }}</span>
+        </a>
+        {% endif %}
+        {% if page.next %}
+        <a class="next" href="{{ page.next.url | relative_url }}">
+          <span class="dir">siguiente →</span>
+          <span class="t">{{ page.next.title }}</span>
+        </a>
+        {% endif %}
+      </nav>
       {% endif %}
-      {% if page.next %}
-      <a class="next" href="{{ page.next.url | relative_url }}">
-        <span class="dir">siguiente →</span>
-        <span class="t">{{ page.next.title }}</span>
-      </a>
-      {% endif %}
-    </nav>
-  </footer>
-  {% endif %}
+    </footer>
+  </div>
 </article>

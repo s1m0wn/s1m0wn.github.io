@@ -29,7 +29,7 @@ La idea es simple: si me costó entenderlo, probablemente a alguien más le cues
 |---|---|
 | Jekyll | generador estático, posts en Markdown |
 | GitHub Pages | hosting, deploy desde `main` |
-| JetBrains Mono | tipografía |
+| Space Grotesk · Inter · JetBrains Mono | tipografía |
 | CSS a mano | sin frameworks, sin build de JS |
 
 ## contacto

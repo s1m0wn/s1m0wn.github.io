@@ -1,85 +1,141 @@
 // ─────────────────────────────────────────────────────────────
-//  Rouge token colours — matched to the site palette
+//  syntax — rouge, tuned to the portal palette
+//  green is meaning, blue is structure, yellow is a value
 // ─────────────────────────────────────────────────────────────
 
 .highlight {
-  .hll { background-color: rgba(255, 255, 255, 0.05); }
-
-  .c, .c1, .cm, .cs, .cp, .cpf, .ch {
-    color: #5c6b78;
-    font-style: italic;
+  .c,
+  .ch,
+  .cd,
+  .cm,
+  .cp,
+  .cpf,
+  .c1,
+  .cs {
+    color: #526173;
   }
 
-  .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow {
-    color: var(--violet);
+  .k,
+  .kc,
+  .kd,
+  .kn,
+  .kp,
+  .kr,
+  .kt,
+  .kv {
+    color: var(--rick);
   }
 
-  .s, .s1, .s2, .sb, .sc, .sd, .se, .sh, .si, .sx, .sr, .ss, .dl {
-    color: #9ee4a6;
+  .o,
+  .ow {
+    color: #8fa0b3;
   }
 
-  .m, .mf, .mh, .mi, .mo, .mb, .mx, .il, .na, .nt {
-    color: var(--amber);
+  .p,
+  .punctuation {
+    color: #7d8b9c;
   }
 
-  .nf, .fm, .nc, .nn, .no, .ne {
-    color: var(--cyan);
+  .s,
+  .sa,
+  .sb,
+  .sc,
+  .dl,
+  .sd,
+  .s2,
+  .se,
+  .sh,
+  .si,
+  .sx,
+  .sr,
+  .s1,
+  .ss {
+    color: #a9e88f;
   }
 
-  .nb, .bp, .nd, .ni, .nl, .py, .nv, .vc, .vg, .vi, .vm {
-    color: #b6cbd9;
+  .m,
+  .mb,
+  .mf,
+  .mh,
+  .mi,
+  .il,
+  .mo {
+    color: var(--morty);
   }
 
-  .o, .p, .w {
-    color: #8ea3b3;
+  .n,
+  .na,
+  .nd,
+  .ni,
+  .ne,
+  .nl,
+  .nx,
+  .py,
+  .vc,
+  .vg,
+  .vi,
+  .vm {
+    color: #dbe4ef;
   }
 
-  .gh, .gu {
-    color: var(--violet);
-    font-weight: 700;
+  .nf,
+  .fm {
+    color: var(--portal);
+  }
+
+  // shell: the command is the point, flags are structure
+  .nv {
+    color: var(--portal);
+  }
+
+  .nt {
+    color: var(--rick);
+  }
+
+  .nc,
+  .nn {
+    color: #e6d7a8;
+  }
+
+  .nb,
+  .bp {
+    color: var(--rick);
+  }
+
+  .no,
+  .kc {
+    color: var(--morty);
+  }
+
+  .gh,
+  .gu {
+    color: var(--portal);
+    font-weight: 600;
+  }
+
+  .ge {
+    font-style: normal;
+    text-decoration: underline;
+  }
+
+  .gs {
+    font-weight: 600;
   }
 
   .gd {
-    color: #ff8f8f;
-    background-color: rgba(255, 107, 107, 0.1);
+    color: var(--danger);
   }
 
   .gi {
-    color: var(--acc);
-    background-color: rgba(53, 224, 138, 0.1);
-  }
-
-  .gr {
-    color: var(--danger);
-  }
-
-  .gt {
-    color: var(--danger);
+    color: var(--portal);
   }
 
   .err {
     color: var(--danger);
-    background-color: rgba(255, 107, 107, 0.08);
+    background: none;
   }
 
-  .ge {
-    font-style: italic;
-  }
-
-  .gs {
-    font-weight: 700;
-  }
-
-  .go {
-    color: #6f8291;
-  }
-
-  .gp {
-    color: #6f8291;
-  }
-
-  .cs {
-    color: #5c6b78;
-    background-color: transparent;
+  .w {
+    color: #33404f;
   }
 }

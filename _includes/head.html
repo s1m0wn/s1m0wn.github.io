@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#070a0e">
+<meta name="theme-color" content="#05070c">
 
 {% seo title=false %}
 <title>{% if page.title and page.title != "" %}{{ page.title | escape }} · {{ site.author.name }}{% else %}{{ site.author.name }} — {{ site.tagline }}{% endif %}</title>
@@ -9,7 +9,8 @@
 <link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml">
 <link rel="alternate" type="application/atom+xml" title="{{ site.author.name }}" href="{{ '/feed.xml' | relative_url }}">
 
+<link rel="preload" href="{{ '/assets/fonts/Inter-var.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/SpaceGrotesk-var.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ '/assets/fonts/JetBrainsMono-400.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ '/assets/fonts/JetBrainsMono-700.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">

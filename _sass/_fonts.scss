@@ -1,4 +1,22 @@
-// JetBrains Mono — subset latin (OFL 1.1), self-hosted en /assets/fonts
+// Self-hosted, latin subset. Inter + Space Grotesk variable (OFL),
+// JetBrains Mono 400/600/700 (OFL). No third-party requests at runtime.
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/assets/fonts/SpaceGrotesk-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/Inter-var.woff2") format("woff2");
+}
+
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;

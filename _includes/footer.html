@@ -1,15 +1,17 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-line">
-      <span class="led" aria-hidden="true"></span>
-      <span class="dim">©</span> {{ site.time | date: "%Y" }} {{ site.author.name }}
-      <span class="sep" aria-hidden="true">·</span>
-      <span class="dim">construido con jekyll</span>
-    </p>
+    <div>
+      <p class="footer-quote">
+        «Nadie existe a propósito. Nadie pertenece a ningún lado.»
+        <cite>— Rick Sanchez, dimensión C-137</cite>
+      </p>
+      <p class="footer-meta">© {{ site.time | date: "%Y" }} {{ site.author.name }} · jekyll · sin trackers</p>
+    </div>
     <p class="footer-links">
       <a href="https://github.com/{{ site.github_username }}" rel="me noopener">github</a>
       <a href="{{ '/feed.xml' | relative_url }}">rss</a>
-      <a href="{{ '/posts/' | relative_url }}">posts</a>
+      <a href="{{ '/posts/' | relative_url }}">writeups</a>
+      <a href="{{ '/archive/' | relative_url }}">archivo</a>
     </p>
   </div>
 </footer>

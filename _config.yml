@@ -3,10 +3,10 @@
 # ─────────────────────────────────────────────────────────────
 
 title: s1m0wn
-tagline: security research · CTF · low-level notes
+tagline: security research · CTF · reversing
 description: >-
-  Notas de seguridad informática, CTFs, reversing y análisis de bajo nivel.
-  Escribo lo que aprendo mientras rompo cosas.
+  CTF, reversing y análisis de bajo nivel. El razonamiento completo detrás de
+  cada cosa que rompo: qué probé, por qué falló y cómo terminó.
 
 author:
   name: s1m0wn
