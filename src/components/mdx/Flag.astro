@@ -1,0 +1,70 @@
+---
+// A redacted spoiler. The flag, or any other value, stays under a bar until the reader presses it.
+interface Props {
+  label?: string;
+}
+
+const { label = 'flag' } = Astro.props;
+---
+
+<button class="flag" type="button" data-flag data-label={label} aria-expanded="false">
+  <span class="sr-only" data-flag-state>Show the {label}</span>
+  <span class="secret" aria-hidden="true" translate="no"><slot /></span>
+</button>
+
+<style>
+  .flag {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.1em 0.5em;
+    border: 0;
+    border-radius: 4px;
+    background: var(--panel);
+    font-family: var(--mono);
+    font-size: 0.86em;
+    line-height: 1.5;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .secret {
+    color: var(--accent-hi);
+    user-select: none;
+  }
+
+  /* The redaction bar. It pulls away to the right. */
+  .flag::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 150ms var(--ease-out);
+  }
+
+  .flag[aria-expanded='true']::after {
+    clip-path: inset(0 0 0 100%);
+    transition-duration: 220ms;
+  }
+
+  .flag[aria-expanded='true'] .secret {
+    user-select: text;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-flag]').forEach((btn) => {
+    const state = btn.querySelector<HTMLElement>('[data-flag-state]');
+    const secret = btn.querySelector<HTMLElement>('.secret');
+    const label = btn.dataset.label ?? 'flag';
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      secret?.setAttribute('aria-hidden', String(!open));
+      if (state) state.textContent = open ? `Hide the ${label}: ` : `Show the ${label}`;
+    });
+  });
+</script>

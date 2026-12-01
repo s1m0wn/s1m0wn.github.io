@@ -1,0 +1,100 @@
+/* ─────────────────────────────────────────────────────────────
+   Tokens. Every value on the site comes from this file.
+   The look: Evil Morty's black and yellow, hazard tape, and redaction bars.
+   Yellow is a surface color here. It is never a glow.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: dark;
+
+  /* ink: black with a cold green tint */
+  --ink: #0a0f0c;
+  --ink-raised: #101712;
+  --panel: #151d17;
+  --panel-hi: #1d2820;
+  --rule: #2a362e;
+  --rule-strong: #46574c;
+  --patch: #040605; /* the eye patch: redaction bars and outlines */
+
+  /* bone: text */
+  --bone: #eef1e7;
+  --prose: #dde3d5;
+  --bone-dim: #b5beb0;
+  --bone-faint: #879384;
+
+  /* voices */
+  --yellow: #f5e050;
+  --yellow-hi: #fff4a8;
+  --yellow-lo: #b3a020;
+  --green: #8be04e;
+  --green-hi: #cdf6a3;
+  --green-lo: #4c9427;
+  --red: #ff6b6b;
+  --blue: #8ecbe0;
+  --orange: #f3b47f;
+
+  /* the active accent: it changes with the dimension */
+  --accent: var(--yellow);
+  --accent-hi: var(--yellow-hi);
+  --accent-lo: var(--yellow-lo);
+  --on-accent: #14150a;
+
+  /* type */
+  --display: 'Anybody Variable', 'Arial Black', 'Helvetica Neue', sans-serif;
+  --text: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --step--2: 0.8125rem;
+  --step--1: 0.9375rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
+  --step-4: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  --step-5: clamp(2.6rem, 1.2rem + 6.2vw, 5.4rem);
+
+  /* space */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --s9: 7rem;
+
+  --wrap: 1180px;
+  --measure: 68ch;
+  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --r: 6px;
+  --r-lg: 12px;
+  --header-h: 64px;
+
+  /* motion: strong curves, short durations */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-press: 140ms;
+  --t-ui: 180ms;
+
+  /* syntax highlighting (Shiki, the css-variables theme) */
+  --astro-code-foreground: #dfe5d8;
+  --astro-code-background: transparent;
+  --astro-code-token-constant: var(--blue);
+  --astro-code-token-string: var(--green-hi);
+  --astro-code-token-comment: #7d8a7a;
+  --astro-code-token-keyword: var(--yellow);
+  --astro-code-token-parameter: var(--orange);
+  --astro-code-token-function: #ffffff;
+  --astro-code-token-string-expression: var(--green);
+  --astro-code-token-punctuation: #9ba797;
+  --astro-code-token-link: var(--blue);
+}
+
+/* Dimension C-137: the portal is green again. */
+:root[data-dim='c137'] {
+  --accent: var(--green);
+  --accent-hi: var(--green-hi);
+  --accent-lo: var(--green-lo);
+  --on-accent: #08140a;
+}

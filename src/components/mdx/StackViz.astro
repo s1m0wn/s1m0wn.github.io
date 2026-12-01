@@ -1,0 +1,580 @@
+---
+// Stack viewer: shows, byte by byte, how a payload overwrites a stack frame.
+// List the regions from the lowest address (the buffer) to the highest (the return address).
+import StepControls from './StepControls.astro';
+
+interface Region {
+  label: string;
+  bytes: number;
+  kind?: 'buffer' | 'canary' | 'saved' | 'ret';
+  /** Initial 64-bit value, for example "0x4012c5". A region with no value is drawn as uninitialized memory. */
+  value?: string;
+  hint?: string;
+}
+
+interface Segment {
+  label: string;
+  bytes: number;
+  /** Padding byte, for example 0x41. */
+  fill?: number;
+  /** 64-bit value, written in little-endian byte order. */
+  value?: string;
+  hint?: string;
+  /** The segment writes back the value that was already there (a leaked canary). */
+  keep?: boolean;
+}
+
+interface Step {
+  /** Number of payload bytes written when this step is reached. */
+  upTo: number;
+  text: string;
+  outcome?: { tone: 'jump' | 'abort'; text: string };
+}
+
+interface Props {
+  title: string;
+  regions: Region[];
+  payload: Segment[];
+  steps: Step[];
+}
+
+const { title, regions, payload, steps } = Astro.props;
+
+const total = regions.reduce((n, r) => n + r.bytes, 0);
+if (total % 8 !== 0 || regions.some((r) => r.bytes % 8 !== 0)) {
+  throw new Error(`StackViz "${title}": the size of every region must be a multiple of 8 bytes.`);
+}
+const words = total / 8;
+
+const hex2 = (n: number) => n.toString(16).padStart(2, '0');
+const le = (value: string) => {
+  let v = BigInt(value);
+  return Array.from({ length: 8 }, () => {
+    const b = Number(v & 0xffn);
+    v >>= 8n;
+    return hex2(b);
+  });
+};
+
+// One cell per byte: the value before the payload and the value after it.
+type Cell = { was: string | null; now: string | null; tone: string; step: number | null; word: number; col: number };
+const cells: Cell[] = [];
+const regionStart: number[] = [];
+{
+  let at = 0;
+  for (const r of regions) {
+    regionStart.push(at);
+    const bytes = r.value && r.bytes === 8 ? le(r.value) : null;
+    for (let i = 0; i < r.bytes; i++) {
+      cells.push({ was: bytes ? bytes[i] : null, now: null, tone: '', step: null, word: Math.floor((at + i) / 8), col: (at + i) % 8 });
+    }
+    at += r.bytes;
+  }
+}
+const regionOf = (i: number) => regions.findIndex((r, k) => i >= regionStart[k] && i < regionStart[k] + r.bytes);
+const segStart: number[] = [];
+{
+  let at = 0;
+  for (const seg of payload) {
+    segStart.push(at);
+    const bytes = seg.value ? le(seg.value) : null;
+    for (let i = 0; i < seg.bytes && at + i < total; i++) {
+      const cell = cells[at + i];
+      const region = regions[regionOf(at + i)];
+      cell.now = bytes ? bytes[i % 8] : hex2(seg.fill ?? 0x41);
+      cell.tone = seg.keep ? 'keep' : seg.value ? 'addr' : region.kind === 'buffer' || !region.kind ? 'pad' : 'clobber';
+      const s = steps.findIndex((st) => st.upTo > at + i);
+      cell.step = s === -1 ? null : s;
+      if (cell.step === null) cell.now = null;
+    }
+    at += seg.bytes;
+  }
+}
+
+// Addresses are relative to rbp when the frame has a saved rbp.
+const savedIdx = regions.findIndex((r) => r.kind === 'saved');
+const base = savedIdx >= 0 ? regionStart[savedIdx] : 0;
+const addr = (word: number) => {
+  const off = word * 8 - base;
+  if (savedIdx < 0) return `+0x${hex2(off)}`;
+  return off === 0 ? 'rbp' : off < 0 ? `rbp-0x${hex2(-off)}` : `rbp+0x${hex2(off)}`;
+};
+
+const row = (word: number) => words - word;
+
+const regionView = regions.map((r, k) => {
+  const first = regionStart[k] / 8;
+  const span = r.bytes / 8;
+  const mine = cells.slice(regionStart[k], regionStart[k] + r.bytes);
+  const rewritten = r.bytes === 8 && mine.every((c) => c.now !== null);
+  const seg = payload[payload.findIndex((_, s) => segStart[s] <= regionStart[k] && regionStart[k] < segStart[s] + payload[s].bytes)];
+  const nowValue = rewritten
+    ? '0x' + mine.map((c) => c.now).reverse().join('').replace(/^0+(?=.)/, '')
+    : null;
+  return {
+    ...r,
+    row: row(first + span - 1),
+    span,
+    swap: rewritten ? Math.max(...mine.map((c) => c.step ?? 0)) : null,
+    nowValue,
+    nowHint: rewritten ? (seg?.keep ? 'intact' : seg?.value ? seg.hint : 'overwritten') : null,
+    tone: rewritten ? mine[0].tone : '',
+  };
+});
+
+// The lowest word of each region, except the first region, gets a gap below it.
+const gapWords = new Set(regionStart.slice(1).map((s) => s / 8));
+const summary =
+  'Stack frame, from the lowest address to the highest: ' +
+  regions.map((r) => `${r.label} (${r.bytes} bytes)`).join(', ') +
+  '.';
+---
+
+<figure class="viz stackviz breakout" data-stepper data-stackviz data-total={total}>
+  <figcaption class="viz-head">
+    <p class="viz-title">{title}</p>
+    <p class="viz-kind">Stack, x86-64</p>
+  </figcaption>
+
+  <div class="viz-stage">
+    <p class="payload" aria-hidden="true">
+      <span class="payload-label">payload =</span>
+      {
+        payload.map((seg, s) => (
+          <>
+            {s > 0 && <span class="plus">+</span>}
+            <code class:list={['seg', `tone-${seg.keep ? 'keep' : seg.value ? 'addr' : 'pad'}`]}>
+              <span class="fill" data-from={segStart[s]} data-bytes={seg.bytes} />
+              <span class="seg-text">{seg.label}</span>
+            </code>
+          </>
+        ))
+      }
+    </p>
+
+    <p class="sr-only">{summary}</p>
+
+    <div class="frame" aria-hidden="true">
+      <p class="axis">high addresses</p>
+      <div class="stack" style={`--words:${words}`}>
+        {
+          Array.from({ length: words }, (_, w) => (
+            <span class:list={['addr', { gap: gapWords.has(w) }]} style={`grid-row:${row(w)}`}>
+              {addr(w)}
+            </span>
+          ))
+        }
+        {
+          cells.map((c) => (
+            <span
+              class:list={['cell', c.tone && `tone-${c.tone}`, { gap: gapWords.has(c.word), empty: c.was === null }]}
+              style={`grid-row:${row(c.word)};grid-column:${c.col + 2}`}
+              data-step={c.step ?? undefined}
+            >
+              {c.now !== null && <span class="ink" />}
+              <span class="was">{c.was ?? '··'}</span>
+              {c.now !== null && <span class="now">{c.now}</span>}
+            </span>
+          ))
+        }
+        {
+          regionView.map((r) => (
+            <div
+              class:list={['region', `kind-${r.kind ?? 'buffer'}`, r.tone && `tone-${r.tone}`]}
+              style={`grid-row:${r.row} / span ${r.span}`}
+              data-swap={r.swap ?? undefined}
+            >
+              <span class="r-name">{r.label}</span>
+              {r.value && (
+                <span class="r-val">
+                  <span class="was">
+                    <span class="hex">{r.value}</span>
+                    {r.hint && <i>{r.hint}</i>}
+                  </span>
+                  {r.nowValue && (
+                    <span class="now">
+                      <span class="hex">{r.nowValue}</span>
+                      {r.nowHint && <i>{r.nowHint}</i>}
+                    </span>
+                  )}
+                </span>
+              )}
+            </div>
+          ))
+        }
+      </div>
+      <p class="axis">low addresses</p>
+    </div>
+
+    <div class="outcomes">
+      {
+        steps.map(
+          (st, s) =>
+            st.outcome && (
+              <p class:list={['outcome', `tone-${st.outcome.tone}`]} data-step={s} set:html={st.outcome.text} />
+            ),
+        )
+      }
+    </div>
+  </div>
+
+  <div class="viz-foot">
+    <StepControls steps={steps.map((s) => s.text)} />
+  </div>
+
+  <script type="application/json" data-steps set:html={JSON.stringify(steps.map((s) => s.upTo))} />
+</figure>
+
+<style>
+  .stackviz {
+    --cell: clamp(1.55rem, 6.4vw, 2.5rem);
+  }
+
+  /* ── the payload, written as in the exploit ─────────────── */
+  .payload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+    margin-bottom: var(--s5);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+  }
+
+  .payload-label,
+  .plus {
+    color: var(--bone-faint);
+  }
+
+  .seg {
+    position: relative;
+    padding: 0.3em 0.7em;
+    border: 1px solid var(--rule-strong);
+    border-radius: 5px;
+    color: var(--bone);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .seg.tone-pad .fill {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+
+  .seg.tone-addr .fill {
+    background: color-mix(in oklab, var(--accent) 78%, transparent);
+  }
+
+  .seg.tone-keep .fill {
+    background: color-mix(in oklab, var(--green) 38%, transparent);
+  }
+
+  /* ── the stack ─────────────────────────────────────────── */
+  .frame {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .axis {
+    padding-left: calc(4.6rem + 0.5rem);
+    color: var(--bone-faint);
+    font-size: var(--step--2);
+  }
+
+  .axis:first-child::after {
+    content: ' ↑';
+  }
+
+  .axis:last-child::after {
+    content: ' ↓';
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: 4.6rem repeat(8, var(--cell)) minmax(8.5rem, 1fr);
+    gap: 3px;
+    align-items: stretch;
+    margin-block: var(--s2);
+    font-family: var(--mono);
+  }
+
+  .addr {
+    grid-column: 1;
+    align-self: center;
+    padding-right: 0.5rem;
+    color: var(--bone-faint);
+    font-size: 0.72rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 2.15rem;
+    border-radius: 3px;
+    background: var(--panel-hi);
+    font-size: clamp(0.66rem, 2.4vw, 0.8125rem);
+    overflow: hidden;
+  }
+
+  .cell > * {
+    grid-area: 1 / 1;
+  }
+
+  .cell.empty {
+    background: var(--panel);
+  }
+
+  .cell.empty .was {
+    color: var(--rule-strong);
+  }
+
+  .gap {
+    margin-bottom: 9px;
+  }
+
+  .ink {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .was {
+    color: var(--bone-dim);
+  }
+
+  .cell .now {
+    position: relative;
+    opacity: 0;
+    font-weight: 600;
+  }
+
+  .tone-pad .ink {
+    background: color-mix(in oklab, var(--accent) 24%, var(--panel));
+  }
+
+  .tone-pad .now {
+    color: var(--accent-hi);
+  }
+
+  .tone-clobber .ink {
+    background: color-mix(in oklab, var(--red) 34%, var(--panel));
+  }
+
+  .tone-clobber .now {
+    color: #ffd9d9;
+  }
+
+  .tone-addr .ink {
+    background: var(--accent);
+  }
+
+  .tone-addr .now {
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+
+  .tone-keep .ink {
+    background: color-mix(in oklab, var(--green) 30%, var(--panel));
+  }
+
+  .tone-keep .now {
+    color: var(--green-hi);
+  }
+
+  /* ── region labels ─────────────────────────────────────── */
+  .region {
+    grid-column: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    min-width: 0;
+    margin-left: 0.55rem;
+    padding-left: 0.7rem;
+    border-left: 3px solid var(--rule-strong);
+    font-family: var(--text);
+    line-height: 1.25;
+  }
+
+  .region:not(:first-of-type) {
+    margin-bottom: 0;
+  }
+
+  .kind-ret {
+    border-left-color: var(--accent);
+  }
+
+  .kind-canary {
+    border-left-color: var(--green);
+  }
+
+  .r-name {
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+
+  .r-val {
+    display: grid;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--bone-dim);
+  }
+
+  .r-val > * {
+    grid-area: 1 / 1;
+  }
+
+  .r-val i {
+    margin-left: 0.5em;
+    color: var(--bone-faint);
+    font-family: var(--text);
+    font-style: normal;
+  }
+
+  .r-val .now {
+    opacity: 0;
+    color: var(--accent);
+  }
+
+  .tone-clobber .r-val .now {
+    color: var(--red);
+  }
+
+  .tone-keep .r-val .now {
+    color: var(--green);
+  }
+
+  .r-val .now i {
+    color: inherit;
+  }
+
+  /* ── outcome ───────────────────────────────────────────── */
+  .outcomes {
+    display: grid;
+    min-height: 2.5rem;
+    margin-top: var(--s3);
+  }
+
+  .outcome {
+    grid-area: 1 / 1;
+    align-self: start;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--r);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    font-weight: 600;
+    opacity: 0;
+  }
+
+  .outcome.tone-jump {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .outcome.tone-abort {
+    background: color-mix(in oklab, var(--red) 88%, #000);
+    color: #1c0505;
+  }
+
+  @media (max-width: 640px) {
+    .stack {
+      grid-template-columns: 0 repeat(8, var(--cell)) minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .addr {
+      display: none;
+    }
+
+    .axis {
+      padding-left: 0;
+    }
+
+    .region {
+      margin-left: 0.4rem;
+      padding-left: 0.5rem;
+    }
+
+    .r-name {
+      font-size: var(--step--2);
+    }
+
+    .r-val {
+      font-size: 0.66rem;
+    }
+
+    /* On a small screen the cells already show the bytes, so the label keeps only the hint. */
+    .r-val .hex {
+      display: none;
+    }
+
+    .r-val i {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  import { mountStepper } from '../../scripts/stepper.ts';
+
+  document.querySelectorAll<HTMLElement>('[data-stackviz]').forEach((host) => {
+    const upTo: number[] = JSON.parse(host.querySelector('[data-steps]')?.textContent ?? '[]');
+    const fills = Array.from(host.querySelectorAll<HTMLElement>('.fill'));
+    const progress = (fill: HTMLElement, step: number) => {
+      const from = Number(fill.dataset.from);
+      const bytes = Number(fill.dataset.bytes);
+      return Math.max(0, Math.min(1, (upTo[step] - from) / bytes));
+    };
+
+    mountStepper(host, upTo.length, (tl, step, at) => {
+      const cells = Array.from(host.querySelectorAll<HTMLElement>(`.cell[data-step="${step}"]`));
+      // The bytes land in write order. A step takes the same time for 8 bytes as for 40.
+      const each = cells.length ? Math.min(0.02, 0.48 / cells.length) : 0;
+      const write = cells.length * each;
+
+      if (cells.length) {
+        const pick = (sel: string) => cells.map((c) => c.querySelector(sel));
+        tl.to(pick('.ink'), { opacity: 1, duration: 0.16, stagger: each }, at)
+          .to(pick('.was'), { opacity: 0, duration: 0.1, stagger: each }, at)
+          .fromTo(
+            pick('.now'),
+            { opacity: 0, yPercent: 45 },
+            { opacity: 1, yPercent: 0, duration: 0.2, stagger: each },
+            at,
+          );
+      }
+
+      fills.forEach((fill) => {
+        const now = progress(fill, step);
+        if (now !== progress(fill, step - 1)) {
+          tl.to(fill, { scaleX: now, duration: Math.max(write, 0.2), ease: 'none' }, at);
+        }
+      });
+
+      host.querySelectorAll<HTMLElement>(`.region[data-swap="${step}"] .r-val`).forEach((val) => {
+        tl.to(val.querySelector('.was'), { opacity: 0, duration: 0.14 }, at + write).fromTo(
+          val.querySelector('.now'),
+          { opacity: 0, yPercent: 35 },
+          { opacity: 1, yPercent: 0, duration: 0.24 },
+          at + write,
+        );
+      });
+
+      host.querySelectorAll<HTMLElement>(`.outcome[data-step="${step}"]`).forEach((el) => {
+        tl.fromTo(el, { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: 0.3 }, at + write);
+      });
+    });
+  });
+</script>

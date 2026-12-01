@@ -1,0 +1,207 @@
+---
+// Search and keyboard navigation. Opens with Ctrl/⌘ K or with "/".
+// It has no opening animation on purpose: people open it from the keyboard many times a day.
+---
+
+<dialog class="palette" id="palette" aria-label="Search the site">
+  <div class="box">
+    <div class="field">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="9" cy="9" r="5.5"></circle>
+        <path d="m13.5 13.5 4 4" stroke-linecap="round"></path>
+      </svg>
+      <input
+        id="palette-q"
+        type="search"
+        name="q"
+        placeholder="Search writeups, sections, and tools…"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="palette-list"
+        aria-autocomplete="list"
+        aria-label="Search the site"
+      />
+      <button class="close" type="button" data-palette-close>
+        <span class="sr-only">Close the search</span><kbd aria-hidden="true">Esc</kbd>
+      </button>
+    </div>
+
+    <ul id="palette-list" class="results" role="listbox" aria-label="Results"></ul>
+
+    <p class="empty" data-palette-empty hidden>
+      No results for that search. Try a tag, such as <strong>pwn</strong> or <strong>ctf</strong>.
+    </p>
+    <p class="empty" data-palette-error hidden>
+      The search index did not load. Reload the page to try again.
+    </p>
+
+    <p class="hint" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> to move</span>
+      <span><kbd>Enter</kbd> to open</span>
+    </p>
+  </div>
+</dialog>
+
+<style is:global>
+  .palette {
+    width: min(640px, calc(100vw - 2rem));
+    max-height: min(560px, calc(100dvh - 6rem));
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 2px solid var(--accent);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+    color: var(--bone);
+    box-shadow: 8px 8px 0 var(--patch);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .palette::backdrop {
+    background: rgb(4 6 5 / 0.72);
+  }
+
+  .palette .box {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+
+  .palette .field {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: 0 var(--s3) 0 var(--s4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* The input has no outline of its own, so the field shows the focus. */
+  .palette .field:focus-within {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .palette .field > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--bone-faint);
+  }
+
+  .palette input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    border: 0;
+    background: none;
+    color: var(--bone);
+    font: inherit;
+    font-size: var(--step-1);
+    outline: none;
+  }
+
+  .palette input::placeholder {
+    color: var(--bone-faint);
+  }
+
+  .palette input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .palette .close {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .palette .results {
+    flex: 1;
+    margin: 0;
+    padding: var(--s2);
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .palette .group {
+    padding: var(--s3) var(--s3) var(--s1);
+    color: var(--bone-faint);
+    font-size: var(--step--2);
+    font-weight: 650;
+  }
+
+  .palette .item a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 var(--s4);
+    padding: 0.6rem var(--s3);
+    border-radius: var(--r);
+    text-decoration: none;
+  }
+
+  .palette .item .t {
+    overflow: hidden;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .palette .item .d {
+    grid-column: 1;
+    overflow: hidden;
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .palette .item .k {
+    grid-row: 1;
+    grid-column: 2;
+    color: var(--bone-faint);
+    font-size: var(--step--2);
+  }
+
+  .palette .item[aria-selected='true'] a {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .palette .item[aria-selected='true'] :is(.d, .k) {
+    color: var(--on-accent);
+  }
+
+  .palette .empty {
+    padding: var(--s5) var(--s5) var(--s6);
+    color: var(--bone-dim);
+  }
+
+  .palette .hint {
+    display: flex;
+    gap: var(--s5);
+    padding: var(--s3) var(--s4);
+    border-top: 1px solid var(--rule);
+    color: var(--bone-faint);
+    font-size: var(--step--2);
+  }
+
+  @media (max-width: 640px) {
+    .palette {
+      margin-top: 1rem;
+      max-height: calc(100dvh - 2rem);
+    }
+
+    .palette .hint {
+      display: none;
+    }
+  }
+</style>

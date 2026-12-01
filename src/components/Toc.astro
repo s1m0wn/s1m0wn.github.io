@@ -1,0 +1,173 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length >= 2 && (
+    <>
+      <details class="toc-mobile">
+        <summary>On this page</summary>
+        <ol>
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ol data-toc>
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
+  )
+}
+
+<style>
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s6));
+    max-height: calc(100dvh - var(--header-h) - var(--s8));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    font-size: var(--step--1);
+    line-height: 1.35;
+  }
+
+  .toc-title {
+    margin-bottom: var(--s3);
+    color: var(--bone-faint);
+    font-weight: 650;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc ol {
+    border-left: 2px solid var(--rule);
+  }
+
+  .toc a {
+    display: block;
+    margin-left: -2px;
+    padding: 0.38rem 0 0.38rem var(--s4);
+    border-left: 2px solid transparent;
+    color: var(--bone-faint);
+    text-decoration: none;
+    transition:
+      color var(--t-ui) ease,
+      border-color var(--t-ui) ease;
+  }
+
+  .toc .d3 a {
+    padding-left: var(--s6);
+    font-size: var(--step--2);
+  }
+
+  .toc a[aria-current] {
+    border-left-color: var(--accent);
+    color: var(--bone);
+    font-weight: 650;
+  }
+
+  .toc-mobile {
+    display: none;
+    margin-bottom: var(--s6);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+  }
+
+  .toc-mobile summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-inline: var(--s4);
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .toc-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-mobile summary::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2px solid var(--bone-dim);
+    border-bottom: 2px solid var(--bone-dim);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 180ms var(--ease-out);
+  }
+
+  .toc-mobile[open] summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  .toc-mobile ol {
+    padding: 0 var(--s4) var(--s3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .toc-mobile a {
+    display: block;
+    padding-block: 0.6rem;
+    color: var(--bone-dim);
+    text-decoration: none;
+  }
+
+  .toc-mobile .d3 a {
+    padding-left: var(--s4);
+    font-size: var(--step--1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .toc a:hover {
+      color: var(--bone);
+    }
+  }
+
+  @media (max-width: 1099px) {
+    .toc {
+      display: none;
+    }
+
+    .toc-mobile {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  // On a phone, the list closes after the reader picks a section.
+  document.querySelectorAll<HTMLDetailsElement>('.toc-mobile').forEach((details) => {
+    details.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) details.open = false;
+    });
+  });
+</script>

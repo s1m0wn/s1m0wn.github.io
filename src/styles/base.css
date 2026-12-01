@@ -1,0 +1,343 @@
+/* ─────────────────────────────────────────────────────────────
+   Base: reset, canvas, type, and shared utilities
+   ───────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1.5rem);
+  background: var(--ink);
+}
+
+/* On a phone the header is not sticky, so an anchor needs less room above it. */
+@media (max-width: 760px) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--text);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+main {
+  flex: 1;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 750;
+  font-stretch: 112%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.08em 0.42em;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--bone-dim);
+  font-size: 0.78em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ── layout ───────────────────────────────────────────────── */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: var(--s4);
+  z-index: 100;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── buttons ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0 1.15rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--bone);
+  font-weight: 650;
+  font-size: var(--step-0);
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--t-press) var(--ease-out),
+    background-color var(--t-ui) ease,
+    border-color var(--t-ui) ease,
+    box-shadow var(--t-press) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+
+/* The yellow key: a hard shadow, and it sinks when pressed. */
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 4px 4px 0 var(--accent-lo);
+}
+
+.btn-primary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--accent-lo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    border-color: var(--bone-dim);
+    background: var(--panel);
+  }
+
+  .btn-primary:hover {
+    border-color: var(--accent-hi);
+    background: var(--accent-hi);
+  }
+}
+
+/* ── dossier pieces ───────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.16em 0.6em;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  color: var(--bone-dim);
+  font-size: var(--step--2);
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+a.chip {
+  transition:
+    color var(--t-ui) ease,
+    border-color var(--t-ui) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+/* A stamp: the TLP mark and the kind of a writeup. */
+.stamp {
+  display: inline-block;
+  padding: 0.12em 0.5em 0.08em;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+  font-stretch: 78%;
+  font-weight: 800;
+  font-size: var(--step--2);
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.stamp-quiet {
+  background: var(--panel-hi);
+  color: var(--bone-dim);
+}
+
+/* Hazard tape: used once per page. */
+.tape {
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent) 0 14px,
+    var(--patch) 14px 28px
+  );
+}
+
+.section {
+  padding-block: var(--s8);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  margin-bottom: var(--s6);
+}
+
+.section-title {
+  font-size: var(--step-4);
+}
+
+.section-sub {
+  max-width: 58ch;
+  margin-top: var(--s3);
+  color: var(--bone-dim);
+  font-size: var(--step-1);
+}
+
+.link-more {
+  color: var(--bone-dim);
+  font-weight: 600;
+  text-decoration-color: var(--rule-strong);
+  transition: color var(--t-ui) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-more:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ── transitions between pages ────────────────────────────── */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 170ms;
+  animation-timing-function: ease;
+}
+
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    /* Less motion, not zero: keyframe animations stop, and the
+       color and opacity transitions stay. */
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

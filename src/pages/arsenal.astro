@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import ToolCard from '../components/ToolCard.astro';
+import { SITE } from '../consts';
+import Base from '../layouts/Base.astro';
+
+const tools = (await getCollection('arsenal')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Arsenal" description="Tools, configuration, and projects by s1m0wn. Each entry has the command to clone it.">
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Arsenal</h1>
+      <p class="page-sub">
+        The tools, configuration, and projects that I use and publish. Each entry has the command to clone it.
+      </p>
+    </header>
+
+    {
+      tools.length > 0 ? (
+        <div class="tools">
+          {tools.map((tool) => (
+            <ToolCard tool={tool} heading="h2" />
+          ))}
+        </div>
+      ) : (
+        <p class="next">No tools are published yet.</p>
+      )
+    }
+
+    <p class="next">
+      New entries will appear on this page. The rest of my code is on
+      <a href={SITE.github} rel="me noopener">GitHub</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--s7) 0;
+  }
+
+  .page-head h1 {
+    font-size: var(--step-5);
+    font-stretch: 120%;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+  }
+
+  .page-sub {
+    max-width: 58ch;
+    margin-top: var(--s4);
+    color: var(--bone-dim);
+    font-size: var(--step-1);
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--s5);
+    margin-top: var(--s7);
+  }
+
+  .next {
+    margin-top: var(--s6);
+    padding: var(--s5);
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--r-lg);
+    color: var(--bone-dim);
+  }
+
+  .next a {
+    color: var(--accent);
+    font-weight: 650;
+  }
+</style>

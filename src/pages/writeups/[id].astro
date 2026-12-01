@@ -1,0 +1,383 @@
+---
+import { render } from 'astro:content';
+import Toc from '../../components/Toc.astro';
+import AttackPath from '../../components/mdx/AttackPath.astro';
+import Callout from '../../components/mdx/Callout.astro';
+import Flag from '../../components/mdx/Flag.astro';
+import Flow from '../../components/mdx/Flow.astro';
+import StackViz from '../../components/mdx/StackViz.astro';
+import { KINDS, SITE } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { fmtLong, getWriteups, isoDate, readingMinutes } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getWriteups();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    // The list goes from newest to oldest, so the "next" writeup is the newer one.
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, updated, tags, kind, target } = post.data;
+const minutes = readingMinutes(post.body);
+const source = post.filePath ? `${SITE.repo}/blob/main/${post.filePath}` : SITE.repo;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  dateModified: (updated ?? date).toISOString(),
+  inLanguage: 'en',
+  author: { '@type': 'Person', name: SITE.name, url: SITE.github },
+  mainEntityOfPage: new URL(`/writeups/${post.id}/`, SITE.url).href,
+  keywords: tags.join(', '),
+};
+---
+
+<Base title={title} description={description} type="article" published={date}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <div class="progress" aria-hidden="true"></div>
+
+  <article class="post wrap">
+    <header class="post-head">
+      <a class="back" href="/writeups/">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        All writeups
+      </a>
+
+      <p class="post-meta">
+        <span class="stamp">{KINDS[kind]}</span>
+        <time datetime={isoDate(date)}>{fmtLong(date)}</time>
+        <span>{minutes} min read</span>
+      </p>
+
+      <h1 style={`view-transition-name: w-${post.id}`}>{title}</h1>
+      <p class="post-desc">{description}</p>
+
+      {
+        tags.length > 0 && (
+          <ul class="post-tags" aria-label="Tags">
+            {tags.map((tag) => (
+              <li>
+                <a class="chip" href={`/writeups/?tag=${encodeURIComponent(tag)}`}>
+                  #{tag}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      {
+        target && (
+          <dl class="target">
+            <div>
+              <dt>Target</dt>
+              <dd>{target.url ? <a href={target.url}>{target.name}</a> : target.name}</dd>
+            </div>
+            {target.platform && (
+              <div>
+                <dt>Platform</dt>
+                <dd>{target.platform}</dd>
+              </div>
+            )}
+            {target.os && (
+              <div>
+                <dt>Operating system</dt>
+                <dd>{target.os}</dd>
+              </div>
+            )}
+            {target.difficulty && (
+              <div>
+                <dt>Difficulty</dt>
+                <dd>{target.difficulty}</dd>
+              </div>
+            )}
+          </dl>
+        )
+      }
+    </header>
+
+    <div class="post-grid">
+      <Toc headings={headings} />
+      <div class="prose">
+        <Content components={{ AttackPath, Callout, Flag, Flow, StackViz }} />
+      </div>
+    </div>
+
+    <footer class="post-foot">
+      <p class="fix">
+        Did you find a mistake, or something that does not add up?
+        <a href={`${SITE.repo}/issues/new`} rel="noopener">Open an issue</a>
+        or <a href={source} rel="noopener">view the source of this page</a>.
+      </p>
+
+      {
+        (older || newer) && (
+          <nav class="pager" aria-label="More writeups">
+            {older ? (
+              <a class="pager-link" href={`/writeups/${older.id}/`}>
+                <span class="dir">Previous</span>
+                <span class="t">{older.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {newer && (
+              <a class="pager-link next" href={`/writeups/${newer.id}/`}>
+                <span class="dir">Next</span>
+                <span class="t">{newer.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post {
+    --col: 46rem;
+    --side: 15rem;
+    --gap: clamp(2rem, 5vw, 5rem);
+    max-width: calc(var(--col) + var(--side) + var(--gap) + var(--gutter) * 2);
+    padding-top: var(--s6);
+  }
+
+  /* Reading progress: only in browsers that can animate it with no JavaScript. */
+  .progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      display: block;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: read linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes read {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+
+  .post-head {
+    max-width: var(--col);
+    padding-bottom: var(--s6);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-left: -0.2rem;
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--t-ui) ease;
+  }
+
+  .back svg {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s4);
+    margin-top: var(--s4);
+    color: var(--bone-dim);
+    font-size: var(--step--1);
+  }
+
+  h1 {
+    width: fit-content;
+    margin-top: var(--s4);
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem);
+    font-stretch: 114%;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  .post-desc {
+    max-width: 56ch;
+    margin-top: var(--s5);
+    color: var(--bone-dim);
+    font-size: var(--step-2);
+    line-height: 1.45;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: var(--s5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .post-tags .chip {
+    min-height: 32px;
+    padding-inline: 0.75em;
+    font-family: var(--mono);
+  }
+
+  .target {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    margin: var(--s6) 0 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+  }
+
+  .target > div {
+    padding: var(--s3) var(--s4);
+  }
+
+  .target dt {
+    color: var(--bone-faint);
+    font-size: var(--step--2);
+  }
+
+  .target dd {
+    margin: 0.1rem 0 0;
+    font-weight: 650;
+  }
+
+  .target a {
+    color: var(--accent);
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: minmax(0, var(--col)) var(--side);
+    gap: var(--gap);
+    align-items: start;
+    padding-top: var(--s6);
+    border-top: 1px solid var(--rule);
+  }
+
+  .post-grid > :global(.toc) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .post-grid > :global(.prose) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .post-foot {
+    max-width: var(--col);
+    margin-top: var(--s8);
+  }
+
+  .fix {
+    padding: var(--s4) var(--s5);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    color: var(--bone-dim);
+  }
+
+  .fix a {
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s4);
+    margin-top: var(--s5);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: var(--s1);
+    padding: var(--s4) var(--s5);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    text-decoration: none;
+    transition:
+      border-color var(--t-ui) ease,
+      transform var(--t-press) var(--ease-out);
+  }
+
+  .pager-link:active {
+    transform: scale(0.985);
+  }
+
+  .pager-link.next {
+    text-align: right;
+  }
+
+  .dir {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+  }
+
+  .t {
+    font-weight: 700;
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .back:hover {
+      color: var(--accent);
+    }
+
+    .pager-link:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  @media (max-width: 1099px) {
+    .post {
+      max-width: calc(var(--col) + var(--gutter) * 2);
+    }
+
+    .post-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .post-grid > :global(.prose) {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-link.next {
+      text-align: left;
+    }
+  }
+</style>

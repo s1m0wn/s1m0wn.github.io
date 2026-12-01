@@ -1,0 +1,27 @@
+---
+interface Props {
+  steps: string[];
+}
+
+const { steps } = Astro.props;
+---
+
+<ol class="step-texts" data-step-texts>
+  {steps.map((text) => <li set:html={text} />)}
+</ol>
+<div class="step-nav">
+  <button class="step-btn" type="button" data-step-prev aria-disabled="true">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+      <path d="M10 3 5 8l5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    Back
+  </button>
+  <button class="step-btn step-btn-next" type="button" data-step-next>
+    Next
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+      <path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </button>
+  <span class="step-count" data-step-count>Step 1 of {steps.length}</span>
+  <button class="step-reset" type="button" data-step-reset hidden>Start over</button>
+</div>

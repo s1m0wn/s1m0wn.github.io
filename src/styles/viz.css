@@ -1,0 +1,189 @@
+/* ─────────────────────────────────────────────────────────────
+   The shared frame of the components that explain with animation.
+   Without JavaScript, the reader sees the first state and the full list of steps.
+   ───────────────────────────────────────────────────────────── */
+
+.viz {
+  margin-inline: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--ink-raised);
+  color: var(--bone);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* Inside a writeup, the prose styles do not reach into a component. */
+.viz :is(p, ol, ul, li),
+.path :is(p, ol, ul, li) {
+  margin: 0;
+}
+
+.viz-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--rule);
+}
+
+.viz-title {
+  font-family: var(--text);
+  font-size: var(--step-1);
+  font-stretch: 100%;
+  font-weight: 750;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.viz-kind {
+  flex: none;
+  color: var(--bone-faint);
+  font-size: var(--step--2);
+}
+
+.viz-stage {
+  padding: var(--s5);
+}
+
+.viz-foot {
+  padding: var(--s4) var(--s5) var(--s5);
+  border-top: 1px solid var(--rule);
+  background: var(--ink);
+}
+
+/* ── steps ────────────────────────────────────────────────── */
+.step-texts {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding-left: 1.3rem;
+  color: var(--prose);
+}
+
+.step-texts strong {
+  color: var(--bone);
+}
+
+.step-texts code {
+  padding: 0.1em 0.32em;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--accent-hi);
+  font-size: 0.86em;
+}
+
+.step-nav {
+  display: none;
+}
+
+[data-stepper][data-ready] .step-texts {
+  min-height: 4.6em;
+  padding-left: 0;
+  list-style: none;
+}
+
+[data-stepper][data-ready] .step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-top: var(--s4);
+}
+
+.step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0 0.95rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--bone);
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    transform var(--t-press) var(--ease-out),
+    border-color var(--t-ui) ease,
+    background-color var(--t-ui) ease,
+    opacity var(--t-ui) ease;
+}
+
+.step-btn svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.step-btn:active {
+  transform: scale(0.97);
+}
+
+.step-btn-next {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.step-btn[aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.step-btn[aria-disabled='true']:active {
+  transform: none;
+}
+
+.step-reset {
+  min-height: 42px;
+  margin-left: auto;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--bone-faint);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.step-count {
+  color: var(--bone-faint);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .step-btn:not([aria-disabled='true']):hover {
+    border-color: var(--bone-dim);
+    background: var(--panel);
+  }
+
+  .step-btn-next:not([aria-disabled='true']):hover {
+    border-color: var(--accent-hi);
+    background: var(--accent-hi);
+  }
+
+  .step-reset:hover {
+    color: var(--bone);
+  }
+}
+
+@media (max-width: 560px) {
+  .viz-head {
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s3) var(--s4);
+  }
+
+  .viz-stage {
+    padding: var(--s4) var(--s3);
+  }
+
+  .viz-foot {
+    padding: var(--s4);
+  }
+}

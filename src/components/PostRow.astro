@@ -1,0 +1,120 @@
+---
+import { KINDS } from '../consts';
+import { fmtLong, isoDate, readingMinutes, type Writeup } from '../lib/posts';
+
+interface Props {
+  post: Writeup;
+}
+
+const { post } = Astro.props;
+const minutes = readingMinutes(post.body);
+---
+
+<li class="row" data-tags={post.data.tags.join(' ')} data-kind={post.data.kind}>
+  <time datetime={isoDate(post.data.date)}>{fmtLong(post.data.date)}</time>
+  <div class="main">
+    <h3>
+      <a href={`/writeups/${post.id}/`} style={`view-transition-name: w-${post.id}`}>{post.data.title}</a>
+    </h3>
+    <p>{post.data.description}</p>
+    <ul class="tags" aria-label="Tags">
+      {post.data.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+  </div>
+  <p class="meta">
+    <span class="stamp stamp-quiet">{KINDS[post.data.kind]}</span>
+    <span>{minutes} min read</span>
+  </p>
+</li>
+
+<style>
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr) auto;
+    gap: var(--s2) var(--s6);
+    align-items: baseline;
+    padding-block: var(--s5);
+    border-top: 1px solid var(--rule);
+  }
+
+  time {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 {
+    font-family: var(--text);
+    font-size: var(--step-2);
+    font-stretch: 100%;
+    font-weight: 750;
+    letter-spacing: -0.005em;
+    line-height: 1.25;
+  }
+
+  /* The whole row is a click target, but the title is the only real link. */
+  h3 a {
+    display: inline-block;
+    text-decoration: none;
+    transition: color var(--t-ui) ease;
+  }
+
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .main p {
+    max-width: 62ch;
+    margin-top: var(--s2);
+    color: var(--bone-dim);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s3);
+    margin: var(--s3) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--bone-faint);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+  }
+
+  .tags li::before {
+    content: '#';
+    color: var(--accent-lo);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s2);
+    color: var(--bone-faint);
+    font-size: var(--step--2);
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover h3 a {
+      color: var(--accent);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s2);
+    }
+
+    .meta {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--s3);
+    }
+  }
+</style>

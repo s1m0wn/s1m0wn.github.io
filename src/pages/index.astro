@@ -1,0 +1,424 @@
+---
+import { getCollection } from 'astro:content';
+import FeaturedPost from '../components/FeaturedPost.astro';
+import Portal from '../components/Portal.astro';
+import PostRow from '../components/PostRow.astro';
+import ToolCard from '../components/ToolCard.astro';
+import StackViz from '../components/mdx/StackViz.astro';
+import { SITE } from '../consts';
+import { ret2win } from '../data/demos';
+import Base from '../layouts/Base.astro';
+import { fmtMonthYear, getWriteups } from '../lib/posts';
+
+const posts = await getWriteups();
+const [latest, ...older] = posts;
+const tools = (await getCollection('arsenal')).sort((a, b) => a.data.order - b.data.order);
+const first = posts.at(-1);
+
+// Fixed stars: the same sky in every build.
+let seed = 137;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const stars = Array.from({ length: 64 }, () => ({
+  x: (rand() * 100).toFixed(2),
+  y: (rand() * 100).toFixed(2),
+  r: (0.5 + rand() * 1.1).toFixed(2),
+  o: (0.25 + rand() * 0.55).toFixed(2),
+}));
+---
+
+<Base>
+  <section class="hero">
+    <svg class="sky" aria-hidden="true" preserveAspectRatio="none">
+      {stars.map((s) => <circle cx={`${s.x}%`} cy={`${s.y}%`} r={s.r} opacity={s.o} />)}
+    </svg>
+    <div class="curve" aria-hidden="true"></div>
+
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-mark"><span class="stamp">TLP:CLEAR</span> Public dossier</p>
+        <h1 class="hero-title">
+          <span class="line">I break</span>
+          <span class="line">things.</span>
+          <span class="line redacted">Then I</span>
+          <span class="line redacted">explain them.</span>
+        </h1>
+        <p class="hero-lead">{SITE.description}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/writeups/">Read the writeups</a>
+          <a class="btn" href="/arsenal/">See the arsenal</a>
+        </div>
+      </div>
+
+      <div class="hero-portal">
+        <Portal />
+      </div>
+    </div>
+
+    <div class="wrap">
+      <dl class="profile">
+        <div>
+          <dt>Alias</dt>
+          <dd translate="no">s1m0wn</dd>
+        </div>
+        <div>
+          <dt>Focus</dt>
+          <dd>{SITE.focus.join(', ')}</dd>
+        </div>
+        <div>
+          <dt>Tools</dt>
+          <dd>{SITE.tools.join(', ')}</dd>
+        </div>
+        {
+          first && (
+            <div>
+              <dt>Publishing since</dt>
+              <dd>{fmtMonthYear(first.data.date)}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="latest">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title" id="latest">Latest writeups</h2>
+        {
+          posts.length > 0 && (
+            <a class="link-more" href="/writeups/">
+              {posts.length > 1 ? `See all ${posts.length} writeups` : 'See all writeups'}
+            </a>
+          )
+        }
+      </div>
+
+      {
+        latest ? (
+          <>
+            <FeaturedPost post={latest} />
+            {older.length > 0 && (
+              <ul class="rows">
+                {older.slice(0, 4).map((post) => (
+                  <PostRow post={post} />
+                ))}
+              </ul>
+            )}
+          </>
+        ) : (
+          <p class="empty">No writeups are published yet. The first one will appear here.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section demo" aria-labelledby="motion">
+    <div class="wrap demo-grid">
+      <div class="demo-copy">
+        <h2 class="section-title" id="motion">Some ideas are clearer in motion</h2>
+        <p class="section-sub">
+          When text is not enough to explain an idea, I animate it. This is a classic stack buffer overflow. Each step
+          shows which bytes the payload writes and what they overwrite.
+        </p>
+        <p class="demo-from">
+          The example comes from <a href="/writeups/ctf-setup/#reverse-engineering-and-pwn">My CTF setup</a>, which has
+          the full exploit.
+        </p>
+      </div>
+      <StackViz {...ret2win} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="arsenal">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="arsenal">Arsenal</h2>
+          <p class="section-sub">Tools, configuration, and projects that I publish.</p>
+        </div>
+        <a class="link-more" href="/arsenal/">See the full arsenal</a>
+      </div>
+      <div class="tools">
+        {tools.map((tool) => <ToolCard tool={tool} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section about" aria-labelledby="about">
+    <div class="wrap about-grid">
+      <h2 class="about-line" id="about">
+        I write so that the next person who gets stuck on the same problem does not have to start from zero.
+      </h2>
+      <div class="about-body">
+        <p>
+          I study offensive security and play capture the flag (CTF) competitions. This blog keeps the full reasoning,
+          including the attempts that failed: what I tried, why it did not work, and the moment when everything
+          changed.
+        </p>
+        <div class="about-actions">
+          <a class="btn" href="/about/">More about me</a>
+          <a class="btn" href={SITE.github} rel="me noopener">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ── hero ─────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    padding-block: clamp(2.2rem, 6vw, 5.5rem) var(--s7);
+    overflow: clip;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--bone);
+    pointer-events: none;
+  }
+
+  /* The curve: the wall to get out of. The portal is open right on it. */
+  .curve {
+    position: absolute;
+    top: -560px;
+    left: calc(50% + 400px);
+    width: 1540px;
+    aspect-ratio: 1;
+    border: 2px dashed var(--rule-strong);
+    border-radius: 50%;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: var(--s6);
+  }
+
+  .hero-mark {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    margin-bottom: var(--s5);
+    color: var(--bone-dim);
+    font-size: var(--step--1);
+  }
+
+  .hero-copy {
+    container-type: inline-size;
+  }
+
+  /* The size comes from the column width, so that "explain them." always fits on one line. */
+  .hero-title {
+    font-size: min(10.9cqi, 5.4rem);
+    font-stretch: 122%;
+    font-weight: 850;
+    line-height: 0.93;
+    letter-spacing: -0.025em;
+  }
+
+  .hero-title .line {
+    position: relative;
+    display: block;
+    width: fit-content;
+    padding-bottom: 0.07em;
+    white-space: nowrap;
+  }
+
+  /* The second sentence arrives redacted and is declassified once, on load. */
+  .redacted::after {
+    content: '';
+    position: absolute;
+    inset: 0.05em -0.05em 0.02em;
+    border-radius: 4px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right center;
+    animation: declassify 680ms var(--ease-in-out) 360ms backwards;
+  }
+
+  .redacted + .redacted::after {
+    animation-delay: 470ms;
+  }
+
+  @keyframes declassify {
+    from {
+      transform: scaleX(1);
+    }
+  }
+
+  .hero-lead {
+    max-width: 46ch;
+    margin-top: var(--s5);
+    color: var(--bone-dim);
+    font-size: var(--step-2);
+    line-height: 1.45;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4);
+    margin-top: var(--s6);
+  }
+
+  .hero-portal {
+    justify-self: end;
+    width: min(100%, 520px);
+    margin-right: clamp(-5rem, -4vw, 0rem);
+  }
+
+  /* ── profile ──────────────────────────────────────────── */
+  .profile {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    margin: var(--s7) 0 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+  }
+
+  .profile > div {
+    padding: var(--s4) var(--s5);
+    border-left: 1px solid var(--rule);
+  }
+
+  .profile > div:first-child {
+    border-left: 0;
+  }
+
+  .profile dt {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+  }
+
+  .profile dd {
+    margin: 0.15rem 0 0;
+    font-weight: 650;
+    font-size: var(--step-1);
+  }
+
+  /* ── sections ─────────────────────────────────────────── */
+  .rows {
+    margin: var(--s7) 0 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .empty {
+    padding: var(--s6);
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--r-lg);
+    color: var(--bone-dim);
+  }
+
+  .demo {
+    border-block: 1px solid var(--rule);
+    background: var(--ink-raised);
+  }
+
+  .demo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: var(--s7);
+  }
+
+  .demo-copy {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s6));
+  }
+
+  .demo-from {
+    margin-top: var(--s5);
+    color: var(--bone-dim);
+  }
+
+  .demo-from a {
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .demo :global(.viz) {
+    background: var(--ink);
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--s5);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--s7);
+    align-items: start;
+  }
+
+  .about-line {
+    font-size: var(--step-4);
+    font-stretch: 105%;
+    line-height: 1.12;
+  }
+
+  .about-body p {
+    color: var(--bone-dim);
+    font-size: var(--step-1);
+  }
+
+  .about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s5);
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .demo-grid,
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-portal {
+      justify-self: center;
+      width: min(78vw, 360px);
+      margin-right: 0;
+    }
+
+    .demo-copy {
+      position: static;
+    }
+
+    .curve {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .profile {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .profile > div:nth-child(odd) {
+      border-left: 0;
+    }
+
+    .profile > div:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+title: "checksec: what it checks and why it matters"
+description: "Five mitigations that checksec reports, where each one comes from in the ELF file, and what each one stops you from doing in practice."
+date: 2026-11-27
+tags: [reversing, pwn, elf]
+kind: note
+---
+
+import { canaryAbort, canaryBypass, gotOverwrite, lazyBinding } from '../../data/demos';
+
+Every pwn (binary exploitation) writeup starts the same way: `checksec`. It is the first information that you collect about a binary. Still, many people run the command and never look at what each line means.
+
+This post explains what each check measures, where that information lives in the ELF (Executable and Linkable Format) file, and, most important of all, what the check stops you from doing in practice.
+
+## The usual output
+
+```bash
+$ checksec --file=./chall
+    Arch:     amd64-64-little
+    RELRO:    Full RELRO
+    Stack:    Canary found
+    NX:       NX enabled
+    PIE:      PIE enabled
+    SHSTK:    Enabled
+    IBT:      Enabled
+```
+
+`checksec` reads these values from the file itself: the ELF header, the program headers, the dynamic section, and the symbol table. It does not run the binary. `checksec` is pure static analysis.
+
+This post covers five of the checks: RELRO, the stack canary, NX, PIE, and FORTIFY.
+
+## RELRO
+
+**What it checks.** RELRO means relocation read-only. It tells you whether the `.got` section, the Global Offset Table (GOT), stays read-only in memory after the loader resolves the symbols.
+
+**Where it comes from.** Two marks in the ELF file: the `GNU_RELRO` segment, and the `BIND_NOW` flag in the dynamic section.
+
+```bash
+$ readelf -lW ./chall | grep -E 'GNU_RELRO|GNU_STACK'
+  GNU_RELRO      0x002dd0 0x0000000000002dd0 0x0000000000002dd0
+                 0x000230 0x000230 R   0x1
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000
+                 0x000000 0x000000 RW  0x10
+```
+
+**The three states.**
+
+| Value | Meaning | What it lets you do |
+|---|---|---|
+| `No RELRO` | `.got` and `.got.plt` are writable | Overwrite any entry in the GOT |
+| `Partial RELRO` | `.got` is protected, `.got.plt` is not | Overwrite the GOT entry of a lazily bound function |
+| `Full RELRO` | Every `.got*` section is read-only | Find another target |
+
+To see why this matters, this is how the loader resolves a libc function the first time that the program calls it:
+
+<Flow {...lazyBinding} />
+
+With `Partial RELRO`, the classic attack is to overwrite the GOT entry of a libc function that the program has not called yet, and then wait for the program to call it. `Full RELRO` ends that attack: the loader resolves every symbol at startup (`-Wl,-z,relro,-z,now`) and marks the pages `r--`.
+
+This is the full attack against a writable GOT:
+
+<Flow {...gotOverwrite} />
+
+This protection has a cost: the binary takes a little longer to start. That startup cost is the reason that lazy binding exists, and many binaries still use `Partial RELRO`.
+
+## Stack canary
+
+**What it checks.** Whether the functions compiled with `-fstack-protector` have a guard value between the local buffers and the return address.
+
+**Where it comes from.** From the `__stack_chk_fail` symbol. If the binary calls that function, the binary has canaries.
+
+```
+$ nm -D ./chall | grep stack_chk
+                 U __stack_chk_fail@GLIBC_2.4
+```
+
+**What it stops.** An overflow that goes from a buffer straight into the return address. The check in the function epilogue aborts the program if the canary changed.
+
+<StackViz {...canaryAbort} />
+
+**How to get around it.** The lowest byte of the canary is almost always `\x00`, by design. Two ways around the canary are common:
+
+- Leak the value (with a format string bug, or with a `read` that returns more bytes than expected) and write it back unchanged.
+- Overwrite it one byte at a time and brute-force each byte, starting with the known `\x00`.
+
+This is the first way, with the canary already leaked:
+
+<StackViz {...canaryBypass} />
+
+A simpler case also happens: not every buffer is protected. The compiler adds a canary to the functions that have variable-length arrays, and to the functions that its heuristic selects. If the overflow is in any other function, there is no canary to stop it.
+
+## NX
+
+**What it checks.** NX means no-execute. It tells you whether the stack (and the heap) can run code.
+
+**Where it comes from.** From the `GNU_STACK` segment in the `readelf` output of the RELRO section: `RW` means that NX is on, and `RWE` means that the stack is executable.
+
+```
+GNU_STACK  ...  RW  0x10   ← NX enabled
+GNU_STACK  ...  RWE 0x10   ← NX disabled
+```
+
+**What it stops.** Shellcode that you place in a buffer and then jump to. With NX, the jump raises `SIGSEGV` at the first instruction, because the page has no execute permission.
+
+**What it forces you to do.** Reuse code that is already executable: `ret2libc`, return-oriented programming (ROP), `ret2dlresolve`, or a jump to a syscall instruction that already exists in the binary.
+
+One detail is easy to miss. You can turn NX off for a single binary with `-z execstack`, and also at the kernel level. `checksec` tells you what the ELF file asks for, not what the system does.
+
+## PIE
+
+**What it checks.** PIE means position-independent executable. It tells you whether the executable loads at a random address on every run.
+
+**Where it comes from.** From the file type: `ET_EXEC` means a fixed position, and `ET_DYN` means PIE.
+
+```
+$ readelf -hW ./chall | grep Type
+  Type: DYN (Position-Independent Executable file)
+```
+
+**What it stops.** Absolute addresses in the payload. Without PIE, the binary always lives at `0x400000`, so you can hardcode gadgets and `.bss` addresses. With PIE, you first need a leak to calculate the base address:
+
+```python
+leak = int(io.recvline().strip(), 16)
+base = leak - 0x1234
+payload = b"A" * 40 + p64(base + 0x1149)
+```
+
+Without a leak, PIE is the mitigation that hurts the most, because you cannot even reuse the code of the binary itself in a predictable way.
+
+## FORTIFY
+
+**What it checks.** Whether the calls to "dangerous" functions (`memcpy`, `strcpy`, `sprintf`, and others) were replaced with their checked versions.
+
+```
+$ nm -D ./chall | grep _chk
+                 U __memcpy_chk@GLIBC_2.3.4
+                 U __printf_chk@GLIBC_2.3.4
+```
+
+FORTIFY appears only with `-O1` or higher and `-D_FORTIFY_SOURCE=2`, and only when the compiler can determine the size of the buffer at compile time. If the size comes from an argument, the call gets no check.
+
+For that reason, do not depend on FORTIFY as a mitigation. It exists to catch coding mistakes, not to stop targeted attacks.
+
+## What checksec does not tell you
+
+This section is the most important one in the post. `checksec` describes the binary, not the system:
+
+- **ASLR** (address space layout randomization) belongs to the kernel, not to the file. A binary without PIE can run on a system that has ASLR on. The binary stays at `0x400000`, but libc and the stack move.
+- **seccomp** can be applied at run time. Nothing in the ELF file tells you about it in advance. You have to look at the syscalls that the process allows.
+- **Heap protections** depend on the glibc version (`safe-linking`, `tcache` checks). The binary says nothing about them.
+- **The kernel.** `mmap_min_addr`, SMEP and SMAP, and whether the distribution uses KASLR are all properties of the environment.
+
+So after `checksec`, the second question is always the same: *what machine does this run on?*
+
+> If the challenge gives you a `Dockerfile`, read it before you read the binary. Half of the mitigations that `checksec` cannot see are in that file.

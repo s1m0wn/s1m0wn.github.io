@@ -1,0 +1,155 @@
+---
+// Attack path: the summary of a writeup as a chain of stages.
+// Each stage links to its section.
+interface Stage {
+  label: string;
+  detail?: string;
+  /** The anchor of the section, for example "#enumeration". */
+  href: string;
+}
+
+interface Props {
+  stages: Stage[];
+  title?: string;
+}
+
+const { stages, title = 'Attack path' } = Astro.props;
+---
+
+<nav class="path breakout" aria-label={title}>
+  <p class="path-title">{title}</p>
+  <ol style={`--n:${stages.length}`}>
+    {
+      stages.map((stage, i) => (
+        <li>
+          <a href={stage.href}>
+            <span class="num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span class="label">{stage.label}</span>
+            {stage.detail && <span class="detail">{stage.detail}</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .path {
+    padding: var(--s4) var(--s5) var(--s5);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+    font-size: var(--step-0);
+    line-height: 1.35;
+  }
+
+  .path-title {
+    margin-bottom: var(--s4);
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+
+  .path ol {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: var(--s4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .path li {
+    position: relative;
+    margin: 0;
+  }
+
+  /* The segment that joins each stage to the next one. */
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    left: 2.6rem;
+    right: calc(var(--s4) * -1 + 0.6rem - 1rem);
+    height: 3px;
+    border-radius: 2px;
+    background: var(--rule);
+  }
+
+  .path a {
+    display: grid;
+    gap: 0.3rem;
+    min-height: 44px;
+    color: var(--bone-dim);
+    text-decoration: none;
+  }
+
+  .num {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.3rem;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--ink-raised);
+    color: var(--accent);
+    font-weight: 750;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    color: var(--bone);
+    font-weight: 700;
+  }
+
+  .detail {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .path a:hover .label {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .path ol {
+      grid-template-columns: 1fr;
+      gap: var(--s3);
+    }
+
+    .path a {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: 0 var(--s3);
+      align-items: start;
+    }
+
+    .num {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+
+    .label {
+      align-self: center;
+    }
+
+    .detail {
+      grid-column: 2;
+    }
+
+    li:not(:last-child)::after {
+      top: 2.3rem;
+      bottom: calc(var(--s3) * -1 - 0.3rem);
+      left: calc(1rem - 1.5px);
+      right: auto;
+      width: 3px;
+      height: auto;
+    }
+  }
+</style>

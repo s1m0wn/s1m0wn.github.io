@@ -1,125 +1,175 @@
 # s1m0wn.github.io
 
-Blog de seguridad ofensiva: writeups de CTF, reversing y notas de bajo nivel.
-Jekyll puro, sin frameworks de CSS ni build de JavaScript.
+The source of my blog: writeups of capture the flag (CTF) challenges, reverse engineering notes, and the tools that I publish.
 
-El tema se llama **portal**: espacio profundo, un solo acento verde y una grieta
-que gira. La idea es que el contenido sea lo único ruidoso de la página.
+Live site: <https://s1m0wn.github.io>
 
-```
-_layouts/     default, home, post, page, plain
-_includes/    head, header, footer, post-card, portal
-_sass/        tokens, fonts, base, layout, prose, syntax
-_posts/       posts en Markdown
-assets/       css, js, fuentes, favicon, og
-```
+The site is static. [Astro](https://astro.build) builds it and GitHub Pages hosts it. It has no trackers and makes no third-party requests.
 
-## Correr localmente
+## Run the site locally
+
+You need Node.js 22.23.4 or later.
 
 ```bash
-bundle install
-bundle exec jekyll serve --livereload   # http://127.0.0.1:4000
+npm install
+npm run dev      # http://localhost:4321, with live reload
+npm run build    # writes the site to dist/
+npm run preview  # serves dist/
 ```
 
-Si bundler falla por las gemas nativas, alcanza con:
+## Write a writeup
 
-```bash
-gem install jekyll jekyll-feed jekyll-seo-tag jekyll-sitemap
-jekyll serve --livereload
+1. Create a file in `src/content/writeups/`. Name it `YYYY-MM-DD-slug.md`. Use the `.mdx` extension if the writeup uses components. The URL is `/writeups/slug/`.
+2. Start the file with this front matter:
+
+   ```yaml
+   ---
+   title: "checksec: what it checks and why it matters"
+   description: "One sentence. It appears in the list, in the search, and in link previews."
+   date: 2026-11-27
+   tags: [reversing, pwn, elf]
+   kind: note        # writeup, note, tooling, or meta
+   draft: false      # true keeps the file out of the build
+   target:           # optional: the machine or the challenge
+     name: Example
+     platform: Hack The Box
+     os: Linux
+     difficulty: Easy
+   ---
+   ```
+
+3. Write the body in Markdown. Every code block gets a language label and a copy button. Every `##` and `###` heading appears in the table of contents and in the search.
+
+## Components for writeups
+
+In an `.mdx` file you can use these components. You do not need to import them.
+
+| Component | What it does |
+|---|---|
+| `<StackViz>` | Shows, step by step, how a payload overwrites a stack frame |
+| `<Flow>` | Shows, step by step, a sequence of messages between actors |
+| `<AttackPath>` | Summarizes the writeup as a chain of stages that link to sections |
+| `<Flag>` | Hides a flag or a password under a bar until the reader presses it |
+| `<Callout>` | A box for a note, a warning, or a danger |
+
+### AttackPath, Flag, and Callout
+
+```mdx
+<AttackPath
+  stages={[
+    { label: 'Enumeration', detail: 'nmap, two open ports', href: '#enumeration' },
+    { label: 'Foothold', detail: 'upload bypass', href: '#foothold' },
+    { label: 'Root', detail: 'sudo misconfiguration', href: '#root' },
+  ]}
+/>
+
+The user flag is <Flag>{'HTB{example_flag}'}</Flag>.
+
+The root password is <Flag label="password">hunter2</Flag>.
+
+<Callout type="warning" title="Check the scope first">
+Scan only the hosts that you are allowed to test.
+</Callout>
 ```
 
-## Escribir un post
+`Callout` accepts `type="note"` (the default), `type="warning"`, or `type="danger"`. A flag contains braces, so write it as a string in braces, as in the example.
 
-Crear `_posts/AAAA-MM-DD-slug.md`:
+### StackViz
+
+```mdx
+<StackViz
+  title="A 16-byte buffer"
+  regions={[
+    { label: 'buf[16]', bytes: 16, kind: 'buffer' },
+    { label: 'saved rbp', bytes: 8, kind: 'saved', value: '0x7ffe3b4c5d90' },
+    { label: 'return address', bytes: 8, kind: 'ret', value: '0x4012c5', hint: 'main+47' },
+  ]}
+  payload={[
+    { label: 'b"A" * 24', bytes: 24, fill: 0x41 },
+    { label: 'p64(win)', bytes: 8, value: '0x401196', hint: 'win()' },
+  ]}
+  steps={[
+    { upTo: 0, text: 'The frame before the program reads any input.' },
+    { upTo: 24, text: 'The padding fills the buffer and overwrites the saved <code>rbp</code>.' },
+    {
+      upTo: 32,
+      text: 'The last 8 bytes replace the return address.',
+      outcome: { tone: 'jump', text: 'ret &rarr; win()' },
+    },
+  ]}
+/>
+```
+
+- List the regions from the lowest address to the highest.
+- The size of every region must be a multiple of 8 bytes.
+- `kind` is `buffer`, `canary`, `saved`, or `ret`.
+- `upTo` is the number of payload bytes that are written when the step is reached.
+- `outcome.tone` is `jump` (yellow) or `abort` (red).
+- A payload segment with `keep: true` writes back the value that was already there, as with a leaked canary.
+
+### Flow
+
+```mdx
+<Flow
+  title="A request through a reverse proxy"
+  actors={['client', 'proxy', 'app']}
+  intro="The client never talks to the app directly."
+  messages={[
+    { from: 0, to: 1, label: 'GET /admin', text: 'The client sends the request to the proxy.' },
+    { from: 1, to: 2, label: 'GET /admin', text: 'The proxy forwards the request to the app.' },
+    { from: 2, to: 1, label: '403', tone: 'evil', text: 'The app refuses the request.' },
+  ]}
+/>
+```
+
+`from` and `to` are indexes into `actors`. `tone` is `call` (the default), `write` (a dashed arrow), or `evil` (red). The diagrams in the published writeups keep their data in `src/data/demos.ts`, so that the home page can reuse it.
+
+## Add an entry to the arsenal
+
+Create `src/content/arsenal/name.md`:
 
 ```yaml
 ---
-title: "checksec: qué mira y por qué te importa"
-date: 2026-11-27 22:15:00 -0300
-description: "Una línea que aparece en el listado y en las meta tags."
-tags: [reversing, pwn, elf]
+name: dotfiles
+summary: My Linux terminal configuration, ready to copy.
+kind: config        # tool, config, or project
+language: Shell
+repo: https://github.com/s1m0wn/dotfiles
+install: git clone https://github.com/s1m0wn/dotfiles
+includes:
+  - Zsh with Starship, zoxide, fzf, and helpers for Hack The Box
+order: 1
 ---
 ```
 
-La URL queda en `/posts/slug/`.
+## Change the design
 
-### Callouts
-
-```markdown
-<div class="callout tip" markdown="1">
-Nota al margen.
-</div>
-
-<div class="callout warn" markdown="1">
-Cuidado con esto.
-</div>
-
-<div class="callout danger" markdown="1">
-Esto rompe cosas.
-</div>
-```
-
-### Código
-
-Los bloques con lenguaje muestran la etiqueta y el botón de copiar solos:
-
-````markdown
-```bash
-$ checksec --file=./chall
-```
-````
-
-### Tablas y citas
-
-Las tablas y los `>` blockquotes ya tienen estilo; no hace falta clase extra.
-
-## Personalizar
-
-| qué | dónde |
+| To change | Edit |
 |---|---|
-| nombre, tagline, descripción, URLs | `_config.yml` |
-| colores, tipografía, medidas | `_sass/_tokens.scss` |
-| hero y secciones del home | `_layouts/home.html` |
-| portal (la esfera) | `_includes/portal.html` + `.portal*` en `_sass/_layout.scss` |
-| resaltado de código | `_sass/_syntax.scss` |
-| navegación | `_includes/header.html` |
-| about | `about.md` |
-| imagen social (1200×630) | `assets/img/og.png` |
+| The name, the description, the links, the navigation | `src/consts.ts` |
+| Colors, type, spacing, motion curves | `src/styles/tokens.css` |
+| The home page | `src/pages/index.astro` |
+| The portal | `src/scripts/portal.ts` |
+| The writeup page | `src/pages/writeups/[id].astro` |
+| The image for link previews (1200 × 630) | `public/og.png` |
 
-## Paleta
+The look is a nod to Evil Morty: black and yellow, the eye patch (the slash through the zero and the redaction bars), hazard tape, and one portal. The portal button in the header changes the accent from yellow to green, for dimension C-137. The site uses no art from the show.
 
-| token | valor | uso |
-|---|---|---|
-| `--ink` | `#05070c` | fondo |
-| `--fg` | `#e8eef7` | texto |
-| `--fg-dim` | `#99a7ba` | texto secundario |
-| `--fg-faint` | `#718091` | metadatos |
-| `--portal` | `#7cf29b` | acento único |
-| `--portal-deep` | `#2fbe63` | números de sección |
-| `--morty` | `#f0e078` | valores, warnings |
-| `--rick` | `#8fd8f5` | keywords, flags |
-| `--danger` | `#ff6270` | errores |
+The motion follows three rules:
 
-Tipografías auto-hospedadas (OFL): Space Grotesk, Inter y JetBrains Mono,
-subset latino. Cero requests a terceros, cero trackers.
+- Only the portal moves without input, and it has a pause button.
+- An animation in a writeup plays one step at a time, when the reader asks for the step.
+- With "reduce motion" on, the portal stops and the diagrams jump between steps.
+
+## Agent skills
+
+The `.devin/skills/` directory holds the design, motion, and writing skills that I use with coding agents on this site. `.devin/skills/SOURCES.md` lists the source and the license of each skill. All the text on the site follows the `simple-english` skill: plain words and short sentences, written for technical readers who may not be native English speakers.
 
 ## Deploy
 
-GitHub Pages compila `main` directamente: `git push` y listo, sin Actions.
+Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages.
 
-- <https://s1m0wn.github.io>
-- <https://s1m0wn.github.io/feed.xml>
-- <https://s1m0wn.github.io/sitemap.xml>
+## Credits
 
-Para deployar a mano:
-
-```bash
-jekyll build   # genera _site/
-```
-
-## Notas
-
-- `_site/` está en `.gitignore`.
-- Solo plugins incluidos en GitHub Pages: `jekyll-feed`, `jekyll-seo-tag`,
-  `jekyll-sitemap`.
-- El sitio está pensado para modo oscuro; respeta `prefers-reduced-motion`.
+- Fonts: Anybody, Atkinson Hyperlegible Next, and JetBrains Mono, all under the SIL Open Font License, from [Fontsource](https://fontsource.org).
+- Animation: [GSAP](https://gsap.com).

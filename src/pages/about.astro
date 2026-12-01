@@ -1,0 +1,179 @@
+---
+import { SITE } from '../consts';
+import Base from '../layouts/Base.astro';
+import { fmtMonthYear, getWriteups } from '../lib/posts';
+
+const posts = await getWriteups();
+const first = posts.at(-1);
+---
+
+<Base title="About" description="Who writes this blog, what it covers, and how to reach me.">
+  <div class="wrap page">
+    <header class="page-head">
+      <p class="mark"><span class="stamp">TLP:CLEAR</span> Actor profile</p>
+      <h1>About</h1>
+    </header>
+
+    <div class="grid">
+      <aside class="dossier" aria-label="Profile">
+        <dl>
+          <div>
+            <dt>Alias</dt>
+            <dd translate="no">s1m0wn</dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd>Offensive security student, CTF player</dd>
+          </div>
+          <div>
+            <dt>Focus</dt>
+            <dd>{SITE.focus.join(', ')}</dd>
+          </div>
+          <div>
+            <dt>Tools</dt>
+            <dd>{SITE.tools.join(', ')}</dd>
+          </div>
+          {
+            first && (
+              <div>
+                <dt>Publishing since</dt>
+                <dd>{fmtMonthYear(first.data.date)}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Contact</dt>
+            <dd><a href={SITE.github} rel="me noopener">github.com/s1m0wn</a></dd>
+          </div>
+        </dl>
+      </aside>
+
+      <div class="prose">
+        <p class="lead">
+          I write this blog to keep a record of what I learn while I break things: capture the flag (CTF) machines,
+          binary reverse engineering, traffic analysis, and the occasional personal project that ends badly.
+        </p>
+        <p>
+          If something was hard for me to understand, it is probably hard for someone else too. So I write it down,
+          explain it, and keep it as a reference.
+        </p>
+
+        <h2 id="what-you-will-find">What you will find here</h2>
+        <ul>
+          <li>
+            <strong>CTF.</strong> Writeups of machines and challenges, with the reasoning and not only the command that
+            works.
+          </li>
+          <li><strong>Reverse engineering and pwn.</strong> Binary analysis, mitigations, and exploitation patterns.</li>
+          <li><strong>Tool notes.</strong> The configuration and the shortcuts that I use every day.</li>
+          <li><strong>Other topics.</strong> Networking, forensics, and whatever else comes up.</li>
+        </ul>
+
+        <h2 id="how-this-site-is-built">How this site is built</h2>
+        <table>
+          <thead>
+            <tr><th>Part</th><th>What it is</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Astro</td><td>The static site generator. The writeups are Markdown and MDX files.</td></tr>
+            <tr><td>GitHub Pages</td><td>Hosting, with an automatic deploy from <code>main</code></td></tr>
+            <tr><td>GSAP</td><td>The step-by-step animations in the writeups</td></tr>
+            <tr><td>Anybody, Atkinson Hyperlegible, JetBrains Mono</td><td>Headings, text, and code</td></tr>
+            <tr><td>Hand-written CSS</td><td>No style frameworks and no trackers</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="contact">Contact</h2>
+        <p>
+          The fastest way to reach me is GitHub: <a href={SITE.github} rel="me noopener">@s1m0wn</a>. You can also open
+          an issue in the <a href={SITE.repo} rel="noopener">repository of this blog</a>.
+        </p>
+        <blockquote>
+          <p>If something on this site helped you, good. If you found an error, even better: open an issue.</p>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--s7) 0;
+  }
+
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    margin-bottom: var(--s4);
+    color: var(--bone-dim);
+    font-size: var(--step--1);
+  }
+
+  .page-head h1 {
+    font-size: var(--step-5);
+    font-stretch: 120%;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    margin-top: var(--s7);
+  }
+
+  .dossier {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s6));
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+  }
+
+  .dossier dl {
+    margin: 0;
+  }
+
+  .dossier dl > div {
+    padding: var(--s3) var(--s5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .dossier dl > div:first-child {
+    border-top: 0;
+  }
+
+  .dossier dt {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+  }
+
+  .dossier dd {
+    margin: 0.1rem 0 0;
+    font-weight: 650;
+  }
+
+  .dossier a {
+    color: var(--accent);
+  }
+
+  .lead {
+    color: var(--bone);
+    font-size: var(--step-2);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dossier {
+      position: static;
+    }
+  }
+</style>

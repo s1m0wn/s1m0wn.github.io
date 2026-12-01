@@ -1,0 +1,248 @@
+---
+import PostRow from '../../components/PostRow.astro';
+import Base from '../../layouts/Base.astro';
+import { allTags, getWriteups } from '../../lib/posts';
+
+const posts = await getWriteups();
+const tags = allTags(posts);
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+const plural = (n: number) => `${n} ${n === 1 ? 'writeup' : 'writeups'}`;
+---
+
+<Base
+  title="Writeups"
+  description="Every writeup: CTF challenges, reverse engineering notes, and tools. You can filter the list by tag."
+>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Writeups</h1>
+      <p class="page-sub">
+        Challenges, low-level notes, and tools, with the newest first. Press <kbd>/</kbd> to search.
+      </p>
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <p class="empty">No writeups are published yet. The first one will appear here.</p>
+      ) : (
+        <>
+          <div class="filters" data-filters hidden>
+            <p class="filters-label" id="filter-label">Filter by tag</p>
+            <div class="chips" role="group" aria-labelledby="filter-label">
+              <button type="button" class="filter" data-tag="" aria-pressed="true">
+                All
+              </button>
+              {tags.map(({ tag, count }) => (
+                <button type="button" class="filter" data-tag={tag} aria-pressed="false">
+                  {tag} <span class="n">{count}</span>
+                </button>
+              ))}
+            </div>
+            <p class="count" data-count aria-live="polite">
+              {plural(posts.length)}
+            </p>
+          </div>
+
+          <div data-list>
+            {years.map((year) => (
+              <section class="year" aria-labelledby={`y${year}`}>
+                <h2 id={`y${year}`}>{year}</h2>
+                <ul class="rows">
+                  {posts
+                    .filter((p) => p.data.date.getUTCFullYear() === year)
+                    .map((post) => (
+                      <PostRow post={post} />
+                    ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          <p class="empty" data-none hidden>
+            No writeups have this tag yet.
+            <button type="button" class="reset" data-reset>
+              Show all writeups
+            </button>
+          </p>
+        </>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--s7) 0;
+  }
+
+  .page-head h1 {
+    font-size: var(--step-5);
+    font-stretch: 120%;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+  }
+
+  .page-sub {
+    max-width: 58ch;
+    margin-top: var(--s4);
+    color: var(--bone-dim);
+    font-size: var(--step-1);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s3) var(--s4);
+    margin-top: var(--s6);
+    padding-block: var(--s4);
+    border-block: 1px solid var(--rule);
+  }
+
+  .filters-label {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 38px;
+    padding: 0 0.85rem;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: 999px;
+    background: none;
+    color: var(--bone-dim);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      color var(--t-ui) ease,
+      border-color var(--t-ui) ease,
+      background-color var(--t-ui) ease,
+      transform var(--t-press) var(--ease-out);
+  }
+
+  .filter:active {
+    transform: scale(0.96);
+  }
+
+  .filter .n {
+    color: var(--bone-faint);
+    font-weight: 400;
+  }
+
+  .filter[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .filter[aria-pressed='true'] .n {
+    color: inherit;
+  }
+
+  .count {
+    margin-left: auto;
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .year {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: var(--s6);
+  }
+
+  .year h2 {
+    padding-bottom: var(--s3);
+    color: var(--bone-faint);
+    font-size: var(--step-2);
+    font-stretch: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .empty {
+    margin-top: var(--s6);
+    padding: var(--s6);
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--r-lg);
+    color: var(--bone-dim);
+  }
+
+  .reset {
+    margin-left: var(--s2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 650;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .filter:not([aria-pressed='true']):hover {
+      border-color: var(--bone-dim);
+      color: var(--bone);
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  if (bar) {
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-list] li[data-tags]'));
+    const years = Array.from(document.querySelectorAll<HTMLElement>('[data-list] .year'));
+    const count = bar.querySelector<HTMLElement>('[data-count]');
+    const none = document.querySelector<HTMLElement>('[data-none]');
+    const known = new Set(buttons.map((b) => b.dataset.tag));
+
+    const apply = (tag: string) => {
+      let shown = 0;
+      rows.forEach((row) => {
+        const hit = !tag || (row.dataset.tags ?? '').split(' ').includes(tag);
+        row.hidden = !hit;
+        if (hit) shown++;
+      });
+      years.forEach((year) => (year.hidden = !year.querySelector('li[data-tags]:not([hidden])')));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tag ?? '') === tag)));
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'writeup' : 'writeups'}`;
+      if (none) none.hidden = shown > 0;
+    };
+
+    // The filter lives in the URL, so a reader can share it and it survives a reload.
+    const select = (tag: string, animate = true) => {
+      const url = new URL(location.href);
+      tag ? url.searchParams.set('tag', tag) : url.searchParams.delete('tag');
+      history.replaceState(null, '', url);
+      const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (animate && motionOk && document.startViewTransition) document.startViewTransition(() => apply(tag));
+      else apply(tag);
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.tag ?? '')));
+    document.querySelector('[data-reset]')?.addEventListener('click', () => select(''));
+
+    const initial = new URL(location.href).searchParams.get('tag') ?? '';
+    bar.hidden = false;
+    apply(known.has(initial) ? initial : '');
+  }
+</script>

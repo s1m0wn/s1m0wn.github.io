@@ -1,0 +1,90 @@
+---
+title: "My CTF setup"
+description: "The tools that I use in every competition, how I configure them, and why. Nothing unusual to install."
+date: 2026-11-18
+tags: [ctf, tooling, linux]
+kind: tooling
+---
+
+import { ret2win } from '../../data/demos';
+
+Every time a capture the flag (CTF) competition starts, someone in the team chat asks the same question: *what are you working with?* I wrote the answer down so that I do not have to repeat it.
+
+This is not the final setup, and it is not the smallest one. It is the setup that lets me think about the problem and not about the tools.
+
+## Terminal
+
+[tmux](https://github.com/tmux/tmux) is the first thing that I open. I use one session with fixed panes: the target on the left, and my notes and a Python REPL on the right.
+
+```bash
+$ tmux new -s ctf
+$ tmux split-window -h
+```
+
+Next comes `zsh` with autosuggestions and a prompt that shows the git branch while I write the writeup. I add nothing else, because every extra plugin costs me some patience in a 48-hour competition.
+
+## Reverse engineering and pwn
+
+The tools in this section change the most from one challenge to the next. Pwn is the CTF name for binary exploitation.
+
+- **Ghidra** for static analysis. Its decompiler is good enough that I do not open IDA in most cases.
+- **radare2 or rizin** when I need something fast in the terminal and do not want to wait for a GUI to start.
+- **gdb with pwndbg** for dynamic analysis. `pwndbg` wins by a wide margin at showing the heap and the stack.
+- **pwntools** to automate any interaction with a binary or with a remote socket.
+
+```python
+from pwn import *
+
+exe = ELF("./chall")
+io = process("./chall")
+io.recvuntil(b"> ")
+payload  = b"A" * 40
+payload += p64(exe.sym["win"])     # textbook ret2win
+io.sendline(payload)
+io.interactive()
+```
+
+This is the stack with that payload, one step at a time:
+
+<StackViz {...ret2win} />
+
+For gadgets, `ROPgadget` and `ropper` do the same job with different syntax. I use `ropper --search "pop rdi"` because that is the flag that I remember.
+
+## Web
+
+- **Burp Suite Community** with the proxy configured in the browser. Repeater is 80% of my web work.
+- **ffuf** to fuzz directories and parameters.
+- **jq** to make JSON responses readable.
+- **mitmproxy** when I need to script the traffic or to view it from the terminal.
+
+```bash
+$ ffuf -w /usr/share/seclists/Discovery/Web-Content/raft-small-words.txt \
+       -u https://target/FUZZ -mc 200,204,301,302,403
+```
+
+## Forensics and network
+
+| Task | Tool |
+|---|---|
+| Packet captures | Wireshark to explore, `tshark` to automate |
+| Memory | Volatility 3 |
+| Unknown files | `file`, `binwalk`, `exiftool`, CyberChef |
+| Disks and images | `mmls`, `fls`, `icat` (The Sleuth Kit) |
+
+## Notes
+
+I use plain Markdown, one file per challenge, with a simple structure:
+
+```text
+writeups/
+└── ctf-name-2026/
+    ├── pwn-easy/
+    │   ├── notes.md
+    │   ├── exploit.py
+    │   └── chall
+    └── web-hard/
+```
+
+My rule: if I cannot rebuild how I reached the flag six months later by reading only `notes.md`, the notes are badly written.
+
+> The most important part of this setup is to record the reasoning while it happens. That matters more than any tool on the list. I write the writeup during the challenge, not after it.

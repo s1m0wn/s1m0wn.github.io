@@ -1,0 +1,47 @@
+---
+// A side note. type: "note" (the default), "warning", or "danger".
+interface Props {
+  type?: 'note' | 'warning' | 'danger';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+const heading = title ?? { note: 'Note', warning: 'Warning', danger: 'Danger' }[type];
+---
+
+<aside class:list={['callout', `callout-${type}`]}>
+  <p class="callout-title">{heading}</p>
+  <div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    --c: var(--accent);
+    margin-block: 0 1.35em;
+    padding: var(--s4) var(--s5);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--c);
+    border-radius: var(--r);
+    background: var(--ink-raised);
+    font-size: var(--step-0);
+    line-height: 1.6;
+  }
+
+  .callout-warning {
+    --c: var(--orange);
+  }
+
+  .callout-danger {
+    --c: var(--red);
+  }
+
+  .callout .callout-title {
+    margin: 0 0 var(--s1);
+    color: var(--c);
+    font-weight: 750;
+  }
+
+  .callout-body :global(> :last-child) {
+    margin-bottom: 0;
+  }
+</style>

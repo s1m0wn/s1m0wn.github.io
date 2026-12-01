@@ -1,0 +1,44 @@
+---
+// s1m0wn. The zero carries a yellow slash: the eye patch.
+// The link around the wordmark holds the real text in its aria-label.
+---
+<span class="wordmark" translate="no" aria-hidden="true"
+  >s1m<svg class="zero" viewBox="0 0 64 80" focusable="false"
+    ><rect class="ring" x="10" y="10" width="44" height="60" rx="22" /><path class="slash" d="M4 72 L60 8" /></svg
+  >wn</span
+>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--display);
+    font-weight: 800;
+    font-stretch: 118%;
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: var(--bone);
+  }
+
+  .zero {
+    width: 0.62em;
+    height: 0.775em;
+    margin-inline: 0.045em;
+    overflow: visible;
+    transform: translateY(0.045em);
+  }
+
+  .ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 14;
+  }
+
+  .slash {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 11;
+    stroke-linecap: round;
+  }
+</style>

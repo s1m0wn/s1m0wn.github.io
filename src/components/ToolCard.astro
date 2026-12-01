@@ -1,0 +1,195 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { TOOL_KINDS } from '../consts';
+
+interface Props {
+  tool: CollectionEntry<'arsenal'>;
+  heading?: 'h2' | 'h3';
+}
+
+const { tool, heading: Heading = 'h3' } = Astro.props;
+const { name, summary, kind, language, repo, install, includes } = tool.data;
+---
+
+<article class="tool" id={tool.id}>
+  <header>
+    <p class="kind">{TOOL_KINDS[kind]}{language && <span>, {language}</span>}</p>
+    <Heading class="name" translate="no">{name}</Heading>
+    <p class="summary">{summary}</p>
+  </header>
+
+  {
+    includes.length > 0 && (
+      <ul class="includes">
+        {includes.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  <footer>
+    {
+      install && (
+        <div class="install">
+          <code translate="no">{install}</code>
+          <button type="button" data-copy={install} aria-label={`Copy the clone command for ${name}`}>
+            <span data-copy-label>Copy</span>
+          </button>
+        </div>
+      )
+    }
+    {
+      repo && (
+        <a class="repo" href={repo} rel="noopener">
+          View on GitHub
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M5 11 11 5M6 5h5v5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      )
+    }
+  </footer>
+</article>
+
+<style>
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s5);
+    min-width: 0;
+    padding: var(--s5);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+  }
+
+  .tool:target {
+    border-color: var(--accent);
+  }
+
+  .kind {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+  }
+
+  .name {
+    margin-top: var(--s2);
+    font-size: var(--step-3);
+    font-stretch: 105%;
+    overflow-wrap: anywhere;
+  }
+
+  .summary {
+    margin-top: var(--s3);
+    color: var(--bone-dim);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .includes {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--bone-dim);
+  }
+
+  .includes li {
+    position: relative;
+    padding-left: 1.3rem;
+  }
+
+  .includes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.65rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent-lo);
+  }
+
+  footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+    margin-top: auto;
+  }
+
+  .install {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: 0.3rem 0.3rem 0.3rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    background: #0c120e;
+  }
+
+  .install code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    color: var(--prose);
+    font-size: var(--step--2);
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .install button {
+    flex: none;
+    min-height: 34px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 5px;
+    background: var(--panel);
+    color: var(--bone-dim);
+    font-size: var(--step--2);
+    cursor: pointer;
+    transition:
+      color var(--t-ui) ease,
+      border-color var(--t-ui) ease,
+      transform var(--t-press) var(--ease-out);
+  }
+
+  .install button:active {
+    transform: scale(0.96);
+  }
+
+  .install button:global(.is-done) {
+    color: var(--green);
+  }
+
+  .repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    min-height: 32px;
+    color: var(--bone);
+    font-weight: 650;
+    text-decoration-color: var(--rule-strong);
+    transition: color var(--t-ui) ease;
+  }
+
+  .repo svg {
+    width: 0.9em;
+    height: 0.9em;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .install button:hover {
+      border-color: var(--bone-dim);
+      color: var(--bone);
+    }
+
+    .repo:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+  }
+</style>

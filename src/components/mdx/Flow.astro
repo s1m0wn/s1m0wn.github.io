@@ -1,0 +1,326 @@
+---
+// Step-by-step sequence diagram: who talks to whom, and in what order.
+// Use it for HTTP requests, symbol resolution, handshakes, and call chains.
+import StepControls from './StepControls.astro';
+
+interface Message {
+  /** Indexes into `actors`. When both are the same, the diagram draws a note on that actor. */
+  from: number;
+  to: number;
+  label: string;
+  text: string;
+  tone?: 'call' | 'write' | 'evil';
+}
+
+interface Props {
+  title: string;
+  actors: string[];
+  intro: string;
+  messages: Message[];
+}
+
+const { title, actors, intro, messages } = Astro.props;
+const n = actors.length;
+const pct = (v: number) => `${(v * 100).toFixed(3)}%`;
+
+const rows = messages.map((m, i) => {
+  const self = m.from === m.to;
+  const lo = Math.min(m.from, m.to);
+  const hi = Math.max(m.from, m.to);
+  return {
+    ...m,
+    i: i + 1,
+    self,
+    dir: m.to > m.from ? 'right' : 'left',
+    style: self
+      ? `left:${pct((m.from + 0.5) / n)}`
+      : `left:${pct((lo + 0.5) / n)};width:${pct((hi - lo) / n)}`,
+  };
+});
+
+// Allow a line break after @ . _ and before [ so that a name such as "GOT[puts]" breaks at a sensible place.
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const breakable = (t: string) => esc(t).replace(/([@._])/g, '$1<wbr>').replace(/\[/g, '<wbr>[');
+
+const texts = [intro, ...messages.map((m) => `<strong>${m.label}.</strong> ${m.text}`)];
+const summary = `Sequence diagram between ${actors.join(', ')}. The text after the diagram describes each step.`;
+---
+
+<figure class="viz flow breakout" data-stepper data-flow>
+  <figcaption class="viz-head">
+    <p class="viz-title">{title}</p>
+    <p class="viz-kind">Sequence</p>
+  </figcaption>
+
+  <div class="viz-stage">
+    <p class="sr-only">{summary}</p>
+    <div class="board" style={`--n:${n}`} aria-hidden="true">
+      <div class="actors">
+        {actors.map((a) => <span class="actor" translate="no" set:html={breakable(a)} />)}
+      </div>
+      <div class="lanes">
+        <div class="lines">
+          {actors.map((_, k) => <span class="line" style={`left:${pct((k + 0.5) / n)}`} />)}
+        </div>
+        {
+          rows.map((m) => (
+            <div class="row" data-msg={m.i}>
+              {m.self ? (
+                <span class:list={['note', `tone-${m.tone ?? 'call'}`]} style={m.style}>
+                  <b>{m.i}</b>
+                  <span class="m-label">{m.label}</span>
+                </span>
+              ) : (
+                <span class:list={['arrow', `dir-${m.dir}`, `tone-${m.tone ?? 'call'}`]} style={m.style}>
+                  <span class="m-tag">
+                    <b>{m.i}</b>
+                    <span class="m-label">{m.label}</span>
+                  </span>
+                  <span class="ghost" />
+                  <span class="shaft" />
+                  <span class="head" />
+                </span>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="viz-foot">
+    <StepControls steps={texts} />
+  </div>
+</figure>
+
+<style>
+  .board {
+    min-width: 0;
+  }
+
+  .actors {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .actor {
+    display: grid;
+    place-items: center;
+    min-height: 2.6rem;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r);
+    background: var(--panel);
+    font-family: var(--mono);
+    font-size: clamp(0.66rem, 2.1vw, 0.8125rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .lanes {
+    position: relative;
+    padding-block: var(--s4) var(--s2);
+  }
+
+  .lines {
+    position: absolute;
+    inset: 0;
+  }
+
+  .line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 2px dashed var(--rule);
+  }
+
+  /* A step that has not happened yet is faint. A past step is normal. The current step uses the accent color. */
+  .row {
+    --c: var(--bone-dim);
+    position: relative;
+    height: 3.1rem;
+  }
+
+  .flow[data-ready] .row {
+    --c: var(--bone-faint);
+  }
+
+  .flow[data-ready] .row.is-past {
+    --c: var(--bone-dim);
+  }
+
+  .flow[data-ready] .row.is-current {
+    --c: var(--accent);
+  }
+
+  .flow:not([data-ready]) .tone-evil,
+  .row.is-past .tone-evil,
+  .row.is-current .tone-evil {
+    --c: var(--red);
+  }
+
+  .arrow,
+  .note {
+    position: absolute;
+    bottom: 0.7rem;
+    color: var(--c);
+    transition: color 200ms ease;
+  }
+
+  .m-tag b,
+  .note b {
+    transition: background-color 200ms ease;
+  }
+
+  /* The track behind each arrow shows the whole path before the first step. */
+  .ghost {
+    position: absolute;
+    left: 0;
+    right: 5px;
+    bottom: 0;
+    height: 2px;
+    background: var(--rule-strong);
+  }
+
+  .dir-left .ghost {
+    left: 5px;
+    right: 0;
+  }
+
+  .arrow {
+    height: 1.9rem;
+  }
+
+  .m-tag {
+    position: absolute;
+    left: 50%;
+    bottom: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .m-tag b,
+  .note b {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--ink);
+    font-family: var(--text);
+    font-size: 0.72rem;
+    font-weight: 750;
+    line-height: 1;
+  }
+
+  .shaft {
+    position: absolute;
+    left: 0;
+    right: 5px;
+    bottom: 0;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left center;
+  }
+
+  .dir-left .shaft {
+    left: 5px;
+    right: 0;
+    transform-origin: right center;
+  }
+
+  .tone-write .shaft {
+    background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px);
+  }
+
+  .head {
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    border: 5px solid transparent;
+    border-left: 8px solid currentColor;
+    border-right: 0;
+  }
+
+  .dir-left .head {
+    right: auto;
+    left: 0;
+    border-left: 0;
+    border-right: 8px solid currentColor;
+  }
+
+  .note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem 0.25rem 0.3rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--ink-raised);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  @media (max-width: 640px) {
+    .actors {
+      gap: 3px;
+    }
+
+    .actor {
+      padding-inline: 0.15rem;
+    }
+
+    .m-label {
+      display: none;
+    }
+
+    .row {
+      height: 2.5rem;
+    }
+
+    .note {
+      padding: 0.2rem;
+    }
+  }
+</style>
+
+<script>
+  import { mountStepper } from '../../scripts/stepper.ts';
+
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((host) => {
+    const rows = Array.from(host.querySelectorAll<HTMLElement>('.row'));
+
+    mountStepper(
+      host,
+      rows.length + 1,
+      (tl, step, at) => {
+        const row = rows[step - 1];
+        const arrow = row.querySelector<HTMLElement>('.arrow');
+        const note = row.querySelector<HTMLElement>('.note');
+        if (arrow) {
+          tl.fromTo(arrow.querySelector('.shaft'), { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: 'power2.inOut' }, at);
+        }
+        if (note) {
+          tl.fromTo(note, { scale: 0.94 }, { scale: 1, duration: 0.24 }, at);
+        }
+      },
+      (step) =>
+        rows.forEach((row, i) => {
+          row.classList.toggle('is-current', i === step - 1);
+          row.classList.toggle('is-past', i < step - 1);
+        }),
+    );
+  });
+</script>
