@@ -33,14 +33,14 @@
 }
 
 .prose a {
-  color: var(--accent);
-  text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent);
-  transition: text-decoration-color var(--t-ui) ease;
+  color: var(--bone);
+  text-decoration-color: var(--accent);
+  transition: color var(--t-ui) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .prose a:hover {
-    text-decoration-color: currentColor;
+    color: var(--accent);
   }
 }
 
@@ -136,7 +136,7 @@
 .prose blockquote {
   margin-inline: 0;
   padding: 0.2em 0 0.2em 1.2em;
-  border-left: 4px solid var(--accent);
+  border-left: 3px solid var(--accent-lo);
   color: var(--bone-dim);
 }
 
@@ -150,7 +150,7 @@
   border: 1px solid var(--rule);
   border-radius: 5px;
   background: var(--panel);
-  color: var(--accent-hi);
+  color: var(--bone);
   font-size: 0.84em;
   overflow-wrap: anywhere;
 }
@@ -168,7 +168,7 @@
   padding: 0 0 1.05rem;
   border: 1px solid var(--rule);
   border-radius: var(--r-lg);
-  background: #0c120e !important;
+  background: var(--code-bg) !important;
   font-size: 0.875rem;
   line-height: 1.7;
   tab-size: 4;
@@ -314,12 +314,11 @@
 
 .prose hr {
   width: 4.5rem;
-  height: 8px;
+  height: 2px;
   margin: 3em 0;
   border: 0;
   border-radius: 2px;
-  background: var(--patch);
-  outline: 1px solid var(--rule);
+  background: var(--rule-strong);
 }
 
 /* On large screens, the animated components are wider than the reading column. */

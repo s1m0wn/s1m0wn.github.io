@@ -52,17 +52,17 @@
     max-height: min(560px, calc(100dvh - 6rem));
     margin: 12vh auto auto;
     padding: 0;
-    border: 2px solid var(--accent);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--r-lg);
-    background: var(--ink-raised);
+    background: rgb(12 16 34 / 0.86);
     color: var(--bone);
-    box-shadow: 8px 8px 0 var(--patch);
+    box-shadow: var(--shadow);
     overflow: hidden;
     overscroll-behavior: contain;
   }
 
   .palette::backdrop {
-    background: rgb(4 6 5 / 0.72);
+    background: rgb(3 4 10 / 0.62);
   }
 
   .palette .box {
@@ -172,12 +172,12 @@
   }
 
   .palette .item[aria-selected='true'] a {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: color-mix(in oklab, var(--accent) 18%, transparent);
+    box-shadow: inset 2px 0 0 var(--accent);
   }
 
   .palette .item[aria-selected='true'] :is(.d, .k) {
-    color: var(--on-accent);
+    color: var(--bone-dim);
   }
 
   .palette .empty {

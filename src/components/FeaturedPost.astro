@@ -29,17 +29,19 @@ const minutes = readingMinutes(post.body);
 </article>
 
 <style>
-  /* The yellow block: black ink on the accent color. */
+  /* The lead card: frosted glass, with a soft light in one corner. */
   .featured {
     position: relative;
     padding: clamp(1.4rem, 3.5vw, 2.6rem);
+    border: 1px solid var(--rule);
     border-radius: var(--r-lg);
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: 8px 8px 0 var(--accent-lo);
+    background:
+      radial-gradient(34rem 20rem at 100% 0%, rgb(190 205 255 / 0.1), transparent 70%),
+      var(--ink-raised);
+    box-shadow: var(--shadow);
     transition:
       transform 200ms var(--ease-out),
-      box-shadow 200ms var(--ease-out);
+      border-color 200ms ease;
   }
 
   .meta {
@@ -47,29 +49,26 @@ const minutes = readingMinutes(post.body);
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s2) var(--s4);
+    color: var(--bone-dim);
     font-size: var(--step--1);
-    font-weight: 600;
   }
 
   .kind {
-    padding: 0.12em 0.55em 0.08em;
-    border-radius: 3px;
-    background: var(--on-accent);
-    color: var(--accent);
-    font-family: var(--display);
-    font-stretch: 78%;
-    font-weight: 800;
+    padding: 0.12em 0.55em;
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--bone-dim);
     font-size: var(--step--2);
-    letter-spacing: 0.03em;
   }
 
   h3 {
     max-width: 22ch;
     margin-top: var(--s4);
-    font-size: clamp(1.7rem, 1rem + 3.2vw, 3.1rem);
-    font-stretch: 112%;
-    font-weight: 800;
-    line-height: 1.02;
+    font-size: clamp(1.7rem, 1rem + 3.2vw, 3rem);
+    font-stretch: 108%;
+    font-weight: 720;
+    line-height: 1.04;
   }
 
   h3 a {
@@ -89,13 +88,14 @@ const minutes = readingMinutes(post.body);
   }
 
   .featured:has(a:focus-visible) {
-    outline: 3px solid var(--bone);
+    outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
 
   .desc {
     max-width: 56ch;
     margin-top: var(--s4);
+    color: var(--bone-dim);
     font-size: var(--step-1);
     line-height: 1.5;
   }
@@ -116,14 +116,14 @@ const minutes = readingMinutes(post.body);
     margin: 0;
     padding: 0;
     list-style: none;
+    color: var(--bone-dim);
     font-family: var(--mono);
     font-size: var(--step--2);
-    font-weight: 600;
   }
 
   .tags li {
     padding: 0.15em 0.6em;
-    border: 1.5px solid var(--on-accent);
+    border: 1px solid var(--rule-strong);
     border-radius: 999px;
   }
 
@@ -138,20 +138,19 @@ const minutes = readingMinutes(post.body);
     min-height: 44px;
     padding: 0 1.15rem;
     border-radius: var(--r);
-    background: var(--on-accent);
-    color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
     font-weight: 700;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .featured:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 10px 10px 0 var(--accent-lo);
+      border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+      transform: translateY(-2px);
     }
   }
 
   .featured:active {
-    transform: translate(4px, 4px);
-    box-shadow: 4px 4px 0 var(--accent-lo);
+    transform: scale(0.995);
   }
 </style>

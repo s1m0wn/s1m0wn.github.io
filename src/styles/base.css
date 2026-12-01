@@ -12,7 +12,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 1.5rem);
-  background: var(--ink);
+  background: #090c1a;
 }
 
 /* On a phone the header is not sticky, so an anchor needs less room above it. */
@@ -28,7 +28,6 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--ink);
   color: var(--bone);
   font-family: var(--text);
   font-size: var(--step-0);
@@ -57,8 +56,8 @@ h3,
 h4 {
   margin: 0;
   font-family: var(--display);
-  font-weight: 750;
-  font-stretch: 112%;
+  font-weight: 700;
+  font-stretch: 108%;
   line-height: 1.08;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -160,10 +159,10 @@ kbd {
   justify-content: center;
   gap: 0.55rem;
   min-height: 46px;
-  padding: 0 1.15rem;
-  border: 2px solid var(--rule-strong);
+  padding: 0 1.2rem;
+  border: 1px solid var(--rule-strong);
   border-radius: var(--r);
-  background: transparent;
+  background: var(--panel);
   color: var(--bone);
   font-weight: 650;
   font-size: var(--step-0);
@@ -173,8 +172,7 @@ kbd {
   transition:
     transform var(--t-press) var(--ease-out),
     background-color var(--t-ui) ease,
-    border-color var(--t-ui) ease,
-    box-shadow var(--t-press) var(--ease-out);
+    border-color var(--t-ui) ease;
 }
 
 .btn:active {
@@ -187,23 +185,16 @@ kbd {
   flex: none;
 }
 
-/* The yellow key: a hard shadow, and it sinks when pressed. */
 .btn-primary {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 4px 4px 0 var(--accent-lo);
-}
-
-.btn-primary:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--accent-lo);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
     border-color: var(--bone-dim);
-    background: var(--panel);
+    background: var(--panel-hi);
   }
 
   .btn-primary:hover {
@@ -240,35 +231,27 @@ a.chip {
   }
 }
 
-/* A stamp: the TLP mark and the kind of a writeup. */
+/* The TLP mark, in the colors of the standard: TLP:CLEAR is white on black. */
 .stamp {
   display: inline-block;
-  padding: 0.12em 0.5em 0.08em;
-  border-radius: 3px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--display);
-  font-stretch: 78%;
-  font-weight: 800;
+  padding: 0.16em 0.55em 0.12em;
+  border: 1px solid rgb(255 255 255 / 0.38);
+  border-radius: 4px;
+  background: #000;
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 600;
   font-size: var(--step--2);
-  letter-spacing: 0.03em;
   line-height: 1.45;
   white-space: nowrap;
 }
 
+/* The kind of a writeup. */
 .stamp-quiet {
-  background: var(--panel-hi);
+  border-color: var(--rule-strong);
+  background: var(--panel);
   color: var(--bone-dim);
-}
-
-/* Hazard tape: used once per page. */
-.tape {
-  height: 10px;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--accent) 0 14px,
-    var(--patch) 14px 28px
-  );
+  font-family: var(--text);
 }
 
 .section {
@@ -306,6 +289,74 @@ a.chip {
   .link-more:hover {
     color: var(--accent);
     text-decoration-color: currentColor;
+  }
+}
+
+/* ── the sky behind every page ────────────────────────────── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(70rem 46rem at 88% -8%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 68%),
+    radial-gradient(56rem 40rem at -12% 28%, rgb(72 96 255 / 0.2), transparent 70%),
+    radial-gradient(60rem 36rem at 70% 118%, rgb(140 92 255 / 0.16), transparent 70%),
+    linear-gradient(180deg, #0c1124 0%, #090c1a 55%, #070913 100%);
+  /* The three glows add light to the sky. They do not paint over it. */
+  background-blend-mode: screen, screen, screen, normal;
+}
+
+.backdrop .stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #dfe6ff;
+  opacity: 0.75;
+}
+
+/* The curve: two arcs of the wall that the portal opens. */
+.backdrop .arc {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 1px dashed rgb(170 185 255 / 0.2);
+  border-radius: 50%;
+}
+
+.backdrop .arc-1 {
+  top: -620px;
+  left: calc(50% + 300px);
+  width: 1500px;
+}
+
+.backdrop .arc-2 {
+  top: -1040px;
+  left: calc(50% - 80px);
+  width: 2300px;
+  opacity: 0.55;
+}
+
+/* Frosted panels: the sky shows through, blurred. */
+:is(.viz, .tool, .featured, .profile, .dossier, .path, .callout, .target, .fix, .pager-link, .palette) {
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+
+@media (max-width: 760px) {
+  :is(.viz, .tool, .featured, .profile, .dossier, .path, .callout, .target, .fix, .pager-link) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .backdrop .arc {
+    display: none;
+  }
+
+  /* Fewer distractions behind the text on a small screen. */
+  .backdrop .stars {
+    opacity: 0.45;
   }
 }
 

@@ -14,28 +14,10 @@ const posts = await getWriteups();
 const [latest, ...older] = posts;
 const tools = (await getCollection('arsenal')).sort((a, b) => a.data.order - b.data.order);
 const first = posts.at(-1);
-
-// Fixed stars: the same sky in every build.
-let seed = 137;
-const rand = () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
-const stars = Array.from({ length: 64 }, () => ({
-  x: (rand() * 100).toFixed(2),
-  y: (rand() * 100).toFixed(2),
-  r: (0.5 + rand() * 1.1).toFixed(2),
-  o: (0.25 + rand() * 0.55).toFixed(2),
-}));
 ---
 
 <Base>
   <section class="hero">
-    <svg class="sky" aria-hidden="true" preserveAspectRatio="none">
-      {stars.map((s) => <circle cx={`${s.x}%`} cy={`${s.y}%`} r={s.r} opacity={s.o} />)}
-    </svg>
-    <div class="curve" aria-hidden="true"></div>
-
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="hero-mark"><span class="stamp">TLP:CLEAR</span> Public dossier</p>
@@ -175,28 +157,6 @@ const stars = Array.from({ length: 64 }, () => ({
     overflow: clip;
   }
 
-  .sky {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: var(--bone);
-    pointer-events: none;
-  }
-
-  /* The curve: the wall to get out of. The portal is open right on it. */
-  .curve {
-    position: absolute;
-    top: -560px;
-    left: calc(50% + 400px);
-    width: 1540px;
-    aspect-ratio: 1;
-    border: 2px dashed var(--rule-strong);
-    border-radius: 50%;
-    opacity: 0.7;
-    pointer-events: none;
-  }
-
   .hero-grid {
     position: relative;
     display: grid;
@@ -220,9 +180,9 @@ const stars = Array.from({ length: 64 }, () => ({
 
   /* The size comes from the column width, so that "explain them." always fits on one line. */
   .hero-title {
-    font-size: min(10.9cqi, 5.4rem);
-    font-stretch: 122%;
-    font-weight: 850;
+    font-size: min(11.4cqi, 5.4rem);
+    font-stretch: 116%;
+    font-weight: 760;
     line-height: 0.93;
     letter-spacing: -0.025em;
   }
@@ -273,9 +233,21 @@ const stars = Array.from({ length: 64 }, () => ({
   }
 
   .hero-portal {
+    position: relative;
     justify-self: end;
     width: min(100%, 520px);
     margin-right: clamp(-5rem, -4vw, 0rem);
+  }
+
+  /* The light that the portal throws on the sky. */
+  .hero-portal::before {
+    content: '';
+    position: absolute;
+    inset: -16%;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--accent) 26%, transparent), transparent 66%);
+    mix-blend-mode: screen;
+    pointer-events: none;
   }
 
   /* ── profile ──────────────────────────────────────────── */
@@ -326,7 +298,6 @@ const stars = Array.from({ length: 64 }, () => ({
 
   .demo {
     border-block: 1px solid var(--rule);
-    background: var(--ink-raised);
   }
 
   .demo-grid {
@@ -349,10 +320,6 @@ const stars = Array.from({ length: 64 }, () => ({
   .demo-from a {
     color: var(--accent);
     font-weight: 650;
-  }
-
-  .demo :global(.viz) {
-    background: var(--ink);
   }
 
   .tools {
@@ -401,10 +368,6 @@ const stars = Array.from({ length: 64 }, () => ({
 
     .demo-copy {
       position: static;
-    }
-
-    .curve {
-      display: none;
     }
   }
 

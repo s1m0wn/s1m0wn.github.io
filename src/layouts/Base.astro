@@ -19,6 +19,19 @@ const { title, description = SITE.description, type = 'website', published, noin
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImage = new URL('/og.png', SITE.url).href;
+
+// Fixed stars: the same sky on every page and in every build.
+let seed = 137;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const stars = Array.from({ length: 120 }, () => ({
+  x: (rand() * 100).toFixed(2),
+  y: (rand() * 100).toFixed(2),
+  r: (0.4 + rand() * 0.9).toFixed(2),
+  o: (0.15 + rand() * 0.5).toFixed(2),
+}));
 ---
 
 <!doctype html>
@@ -27,7 +40,7 @@ const ogImage = new URL('/og.png', SITE.url).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0a0f0c" />
+    <meta name="theme-color" content="#0a0d18" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -59,6 +72,13 @@ const ogImage = new URL('/og.png', SITE.url).href;
     </script>
   </head>
   <body>
+    <div class="backdrop" aria-hidden="true">
+      <svg class="stars" preserveAspectRatio="none">
+        {stars.map((s) => <circle cx={`${s.x}%`} cy={`${s.y}%`} r={s.r} opacity={s.o} />)}
+      </svg>
+      <div class="arc arc-1"></div>
+      <div class="arc arc-2"></div>
+    </div>
     <a class="skip" href="#content">Skip to the content</a>
     <Header />
     <main id="content">

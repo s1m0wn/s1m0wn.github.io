@@ -51,7 +51,7 @@
 .viz-foot {
   padding: var(--s4) var(--s5) var(--s5);
   border-top: 1px solid var(--rule);
-  background: var(--ink);
+  background: rgb(0 0 0 / 0.16);
 }
 
 /* ── steps ────────────────────────────────────────────────── */
@@ -72,7 +72,7 @@
   border: 1px solid var(--rule);
   border-radius: 4px;
   background: var(--panel);
-  color: var(--accent-hi);
+  color: var(--bone);
   font-size: 0.86em;
 }
 
@@ -100,9 +100,9 @@
   gap: 0.45rem;
   min-height: 42px;
   padding: 0 0.95rem;
-  border: 2px solid var(--rule-strong);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--r);
-  background: transparent;
+  background: var(--panel);
   color: var(--bone);
   font-weight: 650;
   cursor: pointer;

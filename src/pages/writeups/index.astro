@@ -77,8 +77,8 @@ const plural = (n: number) => `${n} ${n === 1 ? 'writeup' : 'writeups'}`;
 
   .page-head h1 {
     font-size: var(--step-5);
-    font-stretch: 120%;
-    font-weight: 850;
+    font-stretch: 114%;
+    font-weight: 760;
     letter-spacing: -0.02em;
   }
 
@@ -142,8 +142,8 @@ const plural = (n: number) => `${n} ${n === 1 ? 'writeup' : 'writeups'}`;
 
   .filter[aria-pressed='true'] {
     border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    color: var(--accent-hi);
   }
 
   .filter[aria-pressed='true'] .n {

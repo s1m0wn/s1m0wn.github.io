@@ -307,6 +307,6 @@ if (palette && typeof palette.showModal === 'function') {
 // One line for anyone who opens the developer tools.
 console.log(
   '%c s1m0wn %c outside the curve ',
-  'background:#f5e050;color:#14150a;font-weight:700;padding:3px 6px;border-radius:3px 0 0 3px',
-  'background:#151d17;color:#eef1e7;padding:3px 6px;border-radius:0 3px 3px 0',
+  'background:#e9c765;color:#1b1403;font-weight:700;padding:3px 6px;border-radius:3px 0 0 3px',
+  'background:#131830;color:#eceef6;padding:3px 6px;border-radius:0 3px 3px 0',
 );

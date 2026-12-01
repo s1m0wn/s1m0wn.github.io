@@ -1,43 +1,52 @@
 /* ─────────────────────────────────────────────────────────────
    Tokens. Every value on the site comes from this file.
-   The look: Evil Morty's black and yellow, hazard tape, and redaction bars.
-   Yellow is a surface color here. It is never a glow.
+   The look: a night sky outside the curve. The base is deep blue,
+   the panels are frosted glass, and the text is a cool off-white.
+   The portal is the only saturated object. Its gold appears in the
+   interface only where the reader acts.
    ───────────────────────────────────────────────────────────── */
 
 :root {
   color-scheme: dark;
 
-  /* ink: black with a cold green tint */
-  --ink: #0a0f0c;
-  --ink-raised: #101712;
-  --panel: #151d17;
-  --panel-hi: #1d2820;
-  --rule: #2a362e;
-  --rule-strong: #46574c;
-  --patch: #040605; /* the eye patch: redaction bars and outlines */
+  /* night: the page base and the opaque surfaces */
+  --ink: #0a0d18;
+  --surface-solid: #131830;
+  --patch: #05060d;
 
-  /* bone: text */
-  --bone: #eef1e7;
-  --prose: #dde3d5;
-  --bone-dim: #b5beb0;
-  --bone-faint: #879384;
+  /* glass: translucent surfaces that let the sky show through */
+  --ink-raised: rgb(150 165 255 / 0.06);
+  --panel: rgb(150 165 255 / 0.09);
+  --panel-hi: rgb(150 165 255 / 0.16);
+  --rule: rgb(160 175 255 / 0.14);
+  --rule-strong: rgb(160 175 255 / 0.3);
+  --code-bg: rgb(3 5 14 / 0.5);
+  --blur: blur(14px) saturate(1.2);
+  --shadow: 0 24px 60px -34px rgb(0 0 0 / 0.75);
+
+  /* text */
+  --bone: #eceef6;
+  --prose: #d6dae7;
+  --bone-dim: #a9b0c6;
+  --bone-faint: #929ab3;
 
   /* voices */
-  --yellow: #f5e050;
-  --yellow-hi: #fff4a8;
-  --yellow-lo: #b3a020;
-  --green: #8be04e;
-  --green-hi: #cdf6a3;
-  --green-lo: #4c9427;
-  --red: #ff6b6b;
-  --blue: #8ecbe0;
-  --orange: #f3b47f;
+  --yellow: #e9c765;
+  --yellow-hi: #f7e3a6;
+  --yellow-lo: #a98632;
+  --green: #74d3b4; /* success, and a value that stays intact */
+  --green-hi: #c1f0e2;
+  --green-lo: #3f9a80;
+  --red: #ff8a8a;
+  --blue: #9db8ff;
+  --violet: #c3a6ff;
+  --orange: #f0b27a;
 
   /* the active accent: it changes with the dimension */
   --accent: var(--yellow);
   --accent-hi: var(--yellow-hi);
   --accent-lo: var(--yellow-lo);
-  --on-accent: #14150a;
+  --on-accent: #1b1403;
 
   /* type */
   --display: 'Anybody Variable', 'Arial Black', 'Helvetica Neue', sans-serif;
@@ -67,8 +76,8 @@
   --wrap: 1180px;
   --measure: 68ch;
   --gutter: clamp(1.1rem, 4vw, 2.5rem);
-  --r: 6px;
-  --r-lg: 12px;
+  --r: 8px;
+  --r-lg: 14px;
   --header-h: 64px;
 
   /* motion: strong curves, short durations */
@@ -78,23 +87,30 @@
   --t-ui: 180ms;
 
   /* syntax highlighting (Shiki, the css-variables theme) */
-  --astro-code-foreground: #dfe5d8;
+  --astro-code-foreground: #d8dcea;
   --astro-code-background: transparent;
   --astro-code-token-constant: var(--blue);
-  --astro-code-token-string: var(--green-hi);
-  --astro-code-token-comment: #7d8a7a;
-  --astro-code-token-keyword: var(--yellow);
+  --astro-code-token-string: #e7cf9b;
+  --astro-code-token-comment: #7e87a2;
+  --astro-code-token-keyword: var(--violet);
   --astro-code-token-parameter: var(--orange);
-  --astro-code-token-function: #ffffff;
-  --astro-code-token-string-expression: var(--green);
-  --astro-code-token-punctuation: #9ba797;
+  --astro-code-token-function: #8fc7ff;
+  --astro-code-token-string-expression: #e7cf9b;
+  --astro-code-token-punctuation: #8f97af;
   --astro-code-token-link: var(--blue);
 }
 
 /* Dimension C-137: the portal is green again. */
 :root[data-dim='c137'] {
-  --accent: var(--green);
-  --accent-hi: var(--green-hi);
-  --accent-lo: var(--green-lo);
-  --on-accent: #08140a;
+  --accent: #8fdc86;
+  --accent-hi: #cdf3c6;
+  --accent-lo: #4a9a55;
+  --on-accent: #07180b;
+}
+
+/* On a phone the panels do not blur the sky, so they are more opaque. */
+@media (max-width: 760px) {
+  :root {
+    --ink-raised: rgb(24 30 56 / 0.78);
+  }
 }

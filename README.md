@@ -153,7 +153,7 @@ order: 1
 | The writeup page | `src/pages/writeups/[id].astro` |
 | The image for link previews (1200 × 630) | `public/og.png` |
 
-The look is a nod to Evil Morty: black and yellow, the eye patch (the slash through the zero and the redaction bars), hazard tape, and one portal. The portal button in the header changes the accent from yellow to green, for dimension C-137. The site uses no art from the show.
+The look is a night sky outside the curve: a deep blue base, frosted panels that let the stars show through, and one portal. The portal is gold, after Evil Morty, and it is the only saturated object on a page. Gold appears in the interface only where the reader acts. The portal button in the header changes the accent to green, for dimension C-137. The site uses no art from the show.
 
 The motion follows three rules:
 

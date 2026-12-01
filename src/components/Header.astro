@@ -57,7 +57,9 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     top: 0;
     z-index: 40;
     border-bottom: 1px solid var(--rule);
-    background: var(--ink);
+    background: rgb(9 12 26 / 0.62);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
     view-transition-name: site-header;
   }
 

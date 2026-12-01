@@ -32,7 +32,8 @@ There is no test suite and no linter. To verify a change, run `npm run build`, t
 ## Design
 
 - Read `.devin/skills/frontend-design` before you change the look, and `.devin/skills/animate` before you add motion.
-- The accent is yellow, and it is a surface color: no glows and no gradients.
+- The portal is the only saturated object. Use the gold accent only for the main action on a screen, for an active state, and for the value that a diagram highlights. Text, code, and panels stay cool and neutral.
+- Panels are frosted glass over the fixed sky (`.backdrop` in `src/styles/base.css`). Use the surface tokens in `tokens.css`, not opaque fills.
 - Move things with `transform`, `opacity`, and `clip-path` only. Never animate a layout property such as `width`, `height`, `top`, or `margin`.
 - Gate hover effects with `@media (hover: hover) and (pointer: fine)`.
 - Every animation needs a `prefers-reduced-motion` path. Only the portal moves without input.
