@@ -29,7 +29,9 @@ export interface Credential {
   issuer: string;
   /** The official badge: a path to an image in public/badges/. */
   badge?: string;
-  /** The year it was earned, or the year it is expected. */
+  /** The month it was earned, as "YYYY-MM". */
+  issued?: string;
+  /** For one in progress: the year it is expected. */
   year?: string;
   status?: 'earned' | 'in progress';
   /** The issuer's page that lets a reader verify the credential. */
@@ -43,6 +45,8 @@ export interface CtfResult {
   /** A short name for the facts panel at the top of the home page. */
   short?: string;
   year: string;
+  /** Optional: the month of the event, as "YYYY-MM". Used only to order the timeline. */
+  date?: string;
   /** For example "1st", "Top 10", or "Finalist". */
   place: string;
   team?: string;
@@ -68,6 +72,8 @@ export const dossier = {
   orgUrl: 'https://fluidattacks.com',
   /** Optional: where the author is based. */
   location: 'Medellín, Colombia',
+  /** Optional: a public page that lists every credential. */
+  wallet: 'https://credentials.offsec.com/profile/sim0wn/wallet',
   /** Optional: a path to a PDF in public/, for example "/cv.pdf". */
   cv: '',
 
@@ -83,40 +89,57 @@ export const dossier = {
     { role: 'Offensive Security Pentester', org: 'Fluid Attacks', url: 'https://fluidattacks.com' },
   ] as Experience[],
 
-  // The page always lists OffSec certifications first. Example of one in progress:
+  // The page always lists OffSec certifications first. Each `url` is the page of the issuer that
+  // verifies the credential. Example of one in progress:
   // { name: 'OSEP', issuer: 'OffSec', year: '2027', status: 'in progress' },
   credentials: [
     {
       name: 'OSWE',
       title: 'OffSec Web Expert',
       issuer: 'OffSec',
-      year: '2026',
+      issued: '2026-04',
       badge: '/badges/oswe.svg',
-      post: 'https://www.linkedin.com/posts/simonclaros_offsec-web-expert-oswe-simon-claros-activity-7446748635884752896-3nz5',
+      url: 'https://credentials.offsec.com/e98fe958-bdf7-43c2-8064-9af5cc70817b',
     },
     {
       name: 'OSCP+',
       title: 'OffSec Certified Professional+',
       issuer: 'OffSec',
-      year: '2025',
+      issued: '2025-06',
       badge: '/badges/oscp-plus.svg',
-      post: 'https://www.linkedin.com/posts/simon-claros-4b7665313_offsec-certified-professional-oscp-activity-7336418535008538624-Cbdq',
+      url: 'https://credentials.offsec.com/c8477dc3-92e2-4306-a23c-4ed9719c25a6',
+    },
+    {
+      name: 'OSCP',
+      title: 'OffSec Certified Professional',
+      issuer: 'OffSec',
+      issued: '2025-06',
+      badge: '/badges/oscp.webp',
+      url: 'https://credentials.offsec.com/bd451742-d885-47e2-b57d-48a0e0259373',
     },
     {
       name: 'PWPE',
       title: 'Practical Web Pentest Expert',
       issuer: 'TCM Security',
-      year: '2025',
+      issued: '2025-09',
       badge: '/badges/pwpe.webp',
-      post: 'https://www.linkedin.com/posts/simonclaros_practical-web-pentest-expert-simon-claros-activity-7373400463892770816-qBOS',
+      url: 'https://certified.tcm-sec.com/63887e7f-553a-4d8e-b5e6-550cc3071270',
     },
     {
       name: 'PMPA',
       title: 'Practical Mobile Pentest Associate',
       issuer: 'TCM Security',
-      year: '2025',
+      issued: '2025-08',
       badge: '/badges/pmpa.webp',
-      post: 'https://www.linkedin.com/posts/simon-claros-4b7665313_practical-mobile-pentest-associate-simon-activity-7362158009382285312-pUOI',
+      url: 'https://certified.tcm-sec.com/f5c6ad8f-9067-4357-bbdd-9c9862a0e4ba',
+    },
+    {
+      name: 'eJPT',
+      title: 'Junior Penetration Tester',
+      issuer: 'INE Security',
+      issued: '2025-01',
+      badge: '/badges/ejpt.webp',
+      url: 'https://certs.ine.com/e30d66f2-d936-4ab7-a1a6-bee73dd9c3d2',
     },
   ] as Credential[],
 
@@ -127,6 +150,7 @@ export const dossier = {
       event: 'Kaspersky {CTF} 2026: North America, South America, and the Caribbean',
       short: 'Kaspersky {CTF} 2026',
       year: '2026',
+      date: '2026-08',
       place: '1st',
       team: 'Fluid Attacks',
       note: 'qualified for the SAS CTF 2026 finals',

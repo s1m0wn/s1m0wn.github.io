@@ -134,6 +134,8 @@ The home page is a public dossier: who I am, what I work on, and the evidence fo
 - `focus` lists the areas that I work on. Each area names a tag, and the page shows the writeups with that tag as evidence.
 - `experience`, `credentials`, and `ctf` are lists. A section appears on the page, and in the index on the left, when its list has an entry. The file has an example for each list.
 - To show the official badge of a certification, put the image in `public/badges/` and set `badge: '/badges/name.svg'` on the entry.
+- On a credential, `url` is the page of the issuer that verifies it, and `issued` is the month it was earned, as `YYYY-MM`. `wallet` is a public page that lists every credential.
+- The About page builds its timeline from these lists: each credential, each CTF result, each role with a start date, and the first writeup.
 - `contact` lists the ways to reach me. The first entry becomes the main button.
 - `location` is optional. The facts panel at the top shows it.
 - The home page lists the proof first: credentials, CTF results, and experience. The writeups and the tools follow.

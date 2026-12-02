@@ -24,6 +24,10 @@ export const fmtLong = (d: Date) => long.format(d);
 export const fmtMonthYear = (d: Date) => monthYear.format(d);
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
+/** "2026-04" becomes "April 2026". A plain year stays as it is. */
+export const fmtYearMonth = (ym: string) =>
+  /^\d{4}-\d{2}$/.test(ym) ? monthYear.format(new Date(`${ym}-01T00:00:00Z`)) : ym;
+
 export function allTags(posts: Writeup[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const p of posts) for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);

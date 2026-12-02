@@ -2,17 +2,98 @@
 import { SITE } from '../consts';
 import { dossier } from '../data/dossier';
 import Base from '../layouts/Base.astro';
-import { fmtMonthYear, getWriteups } from '../lib/posts';
+import { fmtYearMonth, getWriteups } from '../lib/posts';
 
 const posts = await getWriteups();
 const first = posts.at(-1);
+
+// OffSec certifications always come first.
+const credentials = [...dossier.credentials].sort(
+  (a, b) => Number(b.issuer === 'OffSec') - Number(a.issuer === 'OffSec'),
+);
+const earned = credentials.filter((c) => c.status !== 'in progress');
+const names = (list: string[]) =>
+  list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')}, and ${list.at(-1)}`;
+
+// The areas that the certifications cover. An area appears only when one of its certifications is earned.
+const areas = [
+  {
+    name: 'Web application security',
+    certs: ['OSWE', 'PWPE'],
+    text: 'Source code review, and chains of several flaws that end in one high-impact exploit.',
+  },
+  {
+    name: 'Network and Active Directory penetration testing',
+    certs: ['OSCP+', 'OSCP', 'eJPT'],
+    text: 'Active Directory attacks, pivoting through a network, and exploits adapted to a specific target.',
+  },
+  {
+    name: 'Mobile application security',
+    certs: ['PMPA'],
+    text: 'Security testing of mobile applications, with Android as the starting point.',
+  },
+]
+  .map((a) => ({ ...a, held: earned.filter((c) => a.certs.includes(c.name)) }))
+  .filter((a) => a.held.length > 0);
+
+// The timeline builds itself from the dossier: credentials, CTF results, roles, and the first writeup.
+type Event = { key: string; when: string; text: string; href?: string; link?: string };
+const events: Event[] = [];
+
+const byMonth = new Map<string, typeof earned>();
+for (const c of earned) {
+  if (!c.issued) continue;
+  const key = `${c.issued}|${c.issuer}`;
+  byMonth.set(key, [...(byMonth.get(key) ?? []), c]);
+}
+for (const [key, list] of byMonth) {
+  const [issued, issuer] = key.split('|');
+  events.push({
+    key: issued,
+    when: fmtYearMonth(issued),
+    text: `Earned ${names(list.map((c) => c.name))} from ${issuer}.`,
+    href: list[0].url,
+    link: 'Verify',
+  });
+}
+for (const r of dossier.ctf) {
+  const place = /^\d/.test(r.place) ? `${r.place} place` : r.place;
+  events.push({
+    key: r.date ?? `${r.year}-06`,
+    when: r.year,
+    text: `${place} in ${r.event}${r.team ? `, with the ${r.team} team` : ''}.`,
+    href: r.url,
+    link: 'Source',
+  });
+}
+for (const e of dossier.experience) {
+  if (!e.start) continue;
+  events.push({ key: e.start, when: fmtYearMonth(e.start), text: `Started as ${e.role} at ${e.org}.` });
+}
+if (first) {
+  const ym = first.data.date.toISOString().slice(0, 7);
+  events.push({
+    key: ym,
+    when: fmtYearMonth(ym),
+    text: 'Published the first writeup on this site.',
+    href: `/writeups/${first.id}/`,
+    link: 'Read it',
+  });
+}
+events.sort((a, b) => b.key.localeCompare(a.key));
+
+const title = dossier.name || 'About';
 ---
 
-<Base title="About" description="Who writes this blog, what it covers, and how to reach me.">
+<Base title="About" description={`${dossier.name || SITE.name}: ${dossier.role}${dossier.org ? ` at ${dossier.org}` : ''}. Background, certifications, and contact.`}>
   <div class="wrap page">
     <header class="page-head">
       <p class="mark"><span class="stamp">TLP:CLEAR</span> Actor profile</p>
-      <h1>About</h1>
+      <h1>{title}</h1>
+      <p class="page-role">
+        {dossier.name && <span translate="no">s1m0wn</span>}
+        <span>{dossier.org ? `${dossier.role} at ${dossier.org}` : dossier.role}</span>
+      </p>
     </header>
 
     <div class="grid">
@@ -43,10 +124,10 @@ const first = posts.at(-1);
             )
           }
           {
-            dossier.credentials.length > 0 && (
+            earned.length > 0 && (
               <div>
                 <dt>Certifications</dt>
-                <dd translate="no">{dossier.credentials.map((c) => c.name).join(', ')}</dd>
+                <dd translate="no">{earned.map((c) => c.name).join(', ')}</dd>
               </div>
             )
           }
@@ -58,14 +139,6 @@ const first = posts.at(-1);
             <dt>Tools</dt>
             <dd>{SITE.tools.join(', ')}</dd>
           </div>
-          {
-            first && (
-              <div>
-                <dt>Publishing since</dt>
-                <dd>{fmtMonthYear(first.data.date)}</dd>
-              </div>
-            )
-          }
           <div>
             <dt>Contact</dt>
             <dd class="links">
@@ -81,56 +154,95 @@ const first = posts.at(-1);
 
       <div class="prose">
         <p class="lead">
-          I write this blog to keep a record of what I learn while I break things: capture the flag (CTF) machines,
-          binary reverse engineering, traffic analysis, and the occasional personal project that ends badly.
+          {`I am ${dossier.name ? `${dossier.name}, ` : ''}${/^[aeiou]/i.test(dossier.role) ? 'an' : 'a'} ${dossier.role}${dossier.org ? ` at ${dossier.org}` : ''}${dossier.location ? `, based in ${dossier.location}` : ''}. Online, I go by `}
+          <span translate="no">s1m0wn</span>.
         </p>
         <p>
-          If something was hard for me to understand, it is probably hard for someone else too. So I write it down,
-          explain it, and keep it as a reference.
+          My work is to find security flaws and to show what an attacker can do with them. I look for the weak point,
+          exploit it, and write down how I got there.
         </p>
+        {
+          dossier.ctf.length > 0 && (
+            <p>
+              I also play capture the flag (CTF) competitions{dossier.org ? ` with the ${dossier.org} team` : ''}. The{' '}
+              <a href="/#ctf">CTF record</a> on the home page lists the results.
+            </p>
+          )
+        }
 
-        <h2 id="what-you-will-find">What you will find here</h2>
-        <ul>
-          <li>
-            <strong>CTF.</strong> Writeups of machines and challenges, with the reasoning and not only the command that
-            works.
-          </li>
-          <li><strong>Reverse engineering and pwn.</strong> Binary analysis, mitigations, and exploitation patterns.</li>
-          <li><strong>Tool notes.</strong> The configuration and the shortcuts that I use every day.</li>
-          <li><strong>Other topics.</strong> Networking, forensics, and whatever else comes up.</li>
-        </ul>
-
-        <h2 id="how-this-site-is-built">How this site is built</h2>
-        <table>
-          <thead>
-            <tr><th>Part</th><th>What it is</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Astro</td><td>The static site generator. The writeups are Markdown and MDX files.</td></tr>
-            <tr><td>GitHub Pages</td><td>Hosting, with an automatic deploy from <code>main</code></td></tr>
-            <tr><td>GSAP</td><td>The step-by-step animations in the writeups</td></tr>
-            <tr><td>Anybody, Atkinson Hyperlegible, JetBrains Mono</td><td>Headings, text, and code</td></tr>
-            <tr><td>Hand-written CSS</td><td>No style frameworks and no trackers</td></tr>
-          </tbody>
-        </table>
-
-        <h2 id="contact">Contact</h2>
-        <p>
-          You can reach me on{' '}
-          {dossier.contact.map((c, i) => (
+        {
+          areas.length > 0 && (
             <>
-              {i > 0 && ' or '}
-              <a href={c.href} rel="me noopener">
-                {c.label}
-              </a>
+              <h2 id="what-i-work-on">What I work on</h2>
+              <p>My certifications cover {areas.length === 1 ? 'one area' : `${areas.length} areas`}:</p>
+              <ul class="areas">
+                {areas.map((a) => (
+                  <li>
+                    <strong>{a.name}.</strong> {a.text}
+                    <span class="proof" translate="no">
+                      {a.held.map((c) => (c.url ? <a href={c.url}>{c.name}</a> : <span>{c.name}</span>))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                On this site I also write about binary exploitation and reverse engineering. Those are the topics of
+                most of <a href="/writeups/">the writeups</a>.
+              </p>
             </>
-          ))}
-          . For a correction to a writeup, open an issue in the
-          <a href={SITE.repo} rel="noopener">repository of this blog</a>.
+          )
+        }
+
+        {
+          events.length > 0 && (
+            <>
+              <h2 id="path-so-far">Path so far</h2>
+              <ol class="path-list">
+                {events.map((e) => (
+                  <li>
+                    <span class="when">{e.when}</span>
+                    <span class="what">
+                      {e.text}
+                      {e.href && (
+                        <>
+                          {' '}
+                          <a href={e.href}>{e.link}</a>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )
+        }
+
+        <h2 id="why-i-write">Why I write</h2>
+        <p>
+          If something was hard for me to understand, it is probably hard for someone else too. So I write it down with
+          the full reasoning: what I tried, why it failed, and how it ended.
         </p>
         <blockquote>
           <p>If something on this site helped you, good. If you found an error, even better: open an issue.</p>
         </blockquote>
+
+        <h2 id="contact">Contact</h2>
+        <p>
+          {'You can reach me on '}
+          {dossier.contact.map((c, i) => <>{i > 0 && ' or '}<a href={c.href} rel="me noopener">{c.label}</a></>)}{'. To correct a writeup, open an issue in the '}
+          <a href={SITE.repo} rel="noopener">repository of this site</a>.
+        </p>
+        <div class="about-actions">
+          {
+            dossier.contact.map((c, i) => (
+              <a class:list={['btn', { 'btn-primary': i === 0 }]} href={c.href} rel="me noopener">
+                {c.label}
+              </a>
+            ))
+          }
+          {dossier.wallet && <a class="btn" href={dossier.wallet} rel="noopener">Credential wallet</a>}
+          {dossier.cv && <a class="btn" href={dossier.cv}>Download the CV</a>}
+        </div>
       </div>
     </div>
   </div>
@@ -155,6 +267,24 @@ const first = posts.at(-1);
     font-stretch: 114%;
     font-weight: 760;
     letter-spacing: -0.02em;
+  }
+
+  .page-role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s1) var(--s4);
+    margin-top: var(--s3);
+    color: var(--bone-dim);
+    font-size: var(--step-2);
+  }
+
+  .page-role span:first-child:not(:only-child) {
+    padding-right: var(--s4);
+    border-right: 1px solid var(--rule-strong);
+    color: var(--accent);
+    font-family: var(--display);
+    font-weight: 700;
   }
 
   .grid {
@@ -213,6 +343,94 @@ const first = posts.at(-1);
     line-height: 1.5;
   }
 
+  /* Each area names the certifications that back it. */
+  .prose .areas {
+    display: grid;
+    gap: var(--s4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .areas li {
+    margin: 0;
+    padding-left: var(--s4);
+    border-left: 2px solid var(--accent-lo);
+  }
+
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin-top: var(--s2);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+  }
+
+  .prose .proof :is(a, span) {
+    padding: 0.1em 0.6em;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    color: var(--bone-dim);
+    text-decoration: none;
+  }
+
+  /* The path: one line per event, newest first. */
+  .prose .path-list {
+    margin-left: 0.4rem;
+    padding: 0 0 0 var(--s5);
+    list-style: none;
+    border-left: 1px solid var(--rule-strong);
+  }
+
+  .path-list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: var(--s1) var(--s4);
+    margin: 0;
+    padding-block: var(--s3);
+  }
+
+  .path-list li::before {
+    content: '';
+    position: absolute;
+    top: 1.35em;
+    left: calc(var(--s5) * -1 - 4.5px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .when {
+    color: var(--bone-faint);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+  }
+
+  .about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s5);
+  }
+
+  .prose .about-actions a {
+    color: var(--bone);
+    text-decoration: none;
+  }
+
+  .prose .about-actions .btn-primary {
+    color: var(--on-accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .prose .proof a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
   @media (max-width: 860px) {
     .grid {
       grid-template-columns: minmax(0, 1fr);
@@ -220,6 +438,12 @@ const first = posts.at(-1);
 
     .dossier {
       position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .path-list li {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

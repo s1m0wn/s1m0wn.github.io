@@ -11,12 +11,11 @@ import { SITE } from '../consts';
 import { ret2win } from '../data/demos';
 import { dossier } from '../data/dossier';
 import Base from '../layouts/Base.astro';
-import { fmtLong, fmtMonthYear, getWriteups, isoDate } from '../lib/posts';
+import { fmtLong, fmtYearMonth, getWriteups, isoDate } from '../lib/posts';
 
 const posts = await getWriteups();
 const [latest, ...older] = posts;
 const tools = (await getCollection('arsenal')).sort((a, b) => a.data.order - b.data.order);
-const first = posts.at(-1);
 
 // Each focus area shows its evidence: the writeups that carry its tag.
 const focus = dossier.focus.map((f) => ({ ...f, posts: posts.filter((p) => p.data.tags.includes(f.tag)) }));
@@ -127,7 +126,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
                 <a class="badges" href="#credentials" aria-label={`Certifications: ${earned.map((c) => c.name).join(', ')}`}>
                   {earned.map((c) =>
                     c.badge ? (
-                      <img src={c.badge} alt="" title={c.name} width="46" height="46" />
+                      <img src={c.badge} alt="" title={c.name} width="42" height="42" />
                     ) : (
                       <span translate="no">{c.name}</span>
                     ),
@@ -196,6 +195,9 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
               n={num('credentials')}
               title="Credentials"
               count={count(dossier.credentials.length, 'entry', 'entries')}
+              sub="Each card links to the page of the issuer that verifies the credential."
+              href={dossier.wallet || undefined}
+              link="See the credential wallet"
             />
             <ul class="creds">
               {credentials.map((c) => (
@@ -208,7 +210,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
                   <h3 translate="no">{c.name}</h3>
                   {c.title && <p class="cred-title">{c.title}</p>}
                   <p class="cred-issuer">
-                    {c.year ? `${c.issuer}, ${c.year}` : c.issuer}
+                    {c.issued || c.year ? `${c.issuer}, ${fmtYearMonth(c.issued ?? c.year ?? '')}` : c.issuer}
                     {c.status === 'in progress' && <span class="cred-wip">In progress</span>}
                   </p>
                   {c.url && (
@@ -625,8 +627,8 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
   }
 
   .badges img {
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
     object-fit: contain;
     transition: transform 200ms var(--ease-out);
   }
@@ -829,7 +831,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
   /* ── credentials ──────────────────────────────────────── */
   .creds {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s4);
     margin: 0;
     padding: 0;
@@ -1046,6 +1048,10 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
     .profile > div:nth-child(even) {
       border-left: 0;
+    }
+
+    .badges {
+      flex-wrap: wrap;
     }
 
     .hero-grid {
