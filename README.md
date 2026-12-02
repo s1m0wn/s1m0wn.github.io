@@ -138,7 +138,7 @@ The home page is a public dossier: who I am, what I work on, and the evidence fo
 - The About page builds its timeline from these lists: each credential, each CTF result, each role with a start date, and the first writeup.
 - `contact` lists the ways to reach me. The first entry becomes the main button.
 - `location` is optional. The facts panel at the top shows it.
-- The home page lists the proof first: credentials, CTF results, and experience. The writeups and the tools follow.
+- The home page lists the writeups and the tools first. Experience, credentials, and CTF results follow. The credentials are one row that scrolls sideways.
 - `cv` is optional. Put a PDF in `public/` and set `cv: '/cv.pdf'` to show a download button.
 
 ## Add an entry to the arsenal
