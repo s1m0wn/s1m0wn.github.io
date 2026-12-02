@@ -32,8 +32,10 @@ export interface Credential {
   /** The year it was earned, or the year it is expected. */
   year?: string;
   status?: 'earned' | 'in progress';
-  /** A link that lets a reader verify the credential. */
+  /** The issuer's page that lets a reader verify the credential. */
   url?: string;
+  /** A public announcement, for example a LinkedIn post. The card links to it when `url` is empty. */
+  post?: string;
 }
 
 export interface CtfResult {
@@ -72,13 +74,41 @@ export const dossier = {
     { role: 'Offensive Security Pentester', org: 'Fluid Attacks', url: 'https://fluidattacks.com' },
   ] as Experience[],
 
-  // Newest first. Example of one in progress:
+  // The page always lists OffSec certifications first. Example of one in progress:
   // { name: 'OSEP', issuer: 'OffSec', year: '2027', status: 'in progress' },
   credentials: [
-    { name: 'OSWE', title: 'OffSec Web Expert', issuer: 'OffSec', year: '2026', badge: '/badges/oswe.svg' },
-    { name: 'PWPE', title: 'Practical Web Pentest Expert', issuer: 'TCM Security', year: '2025', badge: '/badges/pwpe.webp' },
-    { name: 'PMPA', title: 'Practical Mobile Pentest Associate', issuer: 'TCM Security', year: '2025', badge: '/badges/pmpa.webp' },
-    { name: 'OSCP+', title: 'OffSec Certified Professional+', issuer: 'OffSec', year: '2025', badge: '/badges/oscp-plus.svg' },
+    {
+      name: 'OSWE',
+      title: 'OffSec Web Expert',
+      issuer: 'OffSec',
+      year: '2026',
+      badge: '/badges/oswe.svg',
+      post: 'https://www.linkedin.com/posts/simonclaros_offsec-web-expert-oswe-simon-claros-activity-7446748635884752896-3nz5',
+    },
+    {
+      name: 'OSCP+',
+      title: 'OffSec Certified Professional+',
+      issuer: 'OffSec',
+      year: '2025',
+      badge: '/badges/oscp-plus.svg',
+      post: 'https://www.linkedin.com/posts/simon-claros-4b7665313_offsec-certified-professional-oscp-activity-7336418535008538624-Cbdq',
+    },
+    {
+      name: 'PWPE',
+      title: 'Practical Web Pentest Expert',
+      issuer: 'TCM Security',
+      year: '2025',
+      badge: '/badges/pwpe.webp',
+      post: 'https://www.linkedin.com/posts/simonclaros_practical-web-pentest-expert-simon-claros-activity-7373400463892770816-qBOS',
+    },
+    {
+      name: 'PMPA',
+      title: 'Practical Mobile Pentest Associate',
+      issuer: 'TCM Security',
+      year: '2025',
+      badge: '/badges/pmpa.webp',
+      post: 'https://www.linkedin.com/posts/simon-claros-4b7665313_practical-mobile-pentest-associate-simon-activity-7362158009382285312-pUOI',
+    },
   ] as Credential[],
 
   // Example:

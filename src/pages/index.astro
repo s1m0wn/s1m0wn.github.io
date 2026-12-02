@@ -21,6 +21,11 @@ const first = posts.at(-1);
 // Each focus area shows its evidence: the writeups that carry its tag.
 const focus = dossier.focus.map((f) => ({ ...f, posts: posts.filter((p) => p.data.tags.includes(f.tag)) }));
 
+// OffSec certifications always come first. The other entries keep the order of the list.
+const credentials = [...dossier.credentials].sort(
+  (a, b) => Number(b.issuer === 'OffSec') - Number(a.issuer === 'OffSec'),
+);
+
 // A section appears only when it has something to show. The numbers follow the sections that appear.
 const sections = [
   { id: 'writeups', label: 'Writeups', show: true },
@@ -94,7 +99,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
             <div>
               <dt>Certifications</dt>
               <dd translate="no">
-                {dossier.credentials
+                {credentials
                   .filter((c) => c.status !== 'in progress')
                   .map((c) => c.name)
                   .join(', ')}
@@ -289,7 +294,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
               count={count(dossier.credentials.length, 'entry', 'entries')}
             />
             <ul class="creds">
-              {dossier.credentials.map((c) => (
+              {credentials.map((c) => (
                 <li class="card">
                   {c.badge ? (
                     <img class="cred-badge" src={c.badge} alt="" width="120" height="120" loading="lazy" />
@@ -305,6 +310,11 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
                   {c.url && (
                     <a href={c.url} rel="noopener">
                       Verify the credential
+                    </a>
+                  )}
+                  {!c.url && c.post && (
+                    <a href={c.post} rel="noopener">
+                      See the announcement
                     </a>
                   )}
                 </li>
