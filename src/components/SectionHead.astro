@@ -1,0 +1,73 @@
+---
+// The header of a dossier section: its number, its title, and how many entries it holds.
+interface Props {
+  id: string;
+  n: string;
+  title: string;
+  count?: string;
+  sub?: string;
+  href?: string;
+  link?: string;
+}
+
+const { id, n, title, count, sub, href, link } = Astro.props;
+---
+
+<header class="sec-head">
+  <p class="sec-meta">
+    <span class="sec-n">{n}</span>
+    <span class="sec-line" aria-hidden="true"></span>
+    {count && <span class="sec-count">{count}</span>}
+  </p>
+  <div class="sec-row">
+    <h2 id={`${id}-title`}>{title}</h2>
+    {href && <a class="link-more" href={href}>{link}</a>}
+  </div>
+  {sub && <p class="sec-sub">{sub}</p>}
+</header>
+
+<style>
+  .sec-head {
+    margin-bottom: var(--s6);
+  }
+
+  .sec-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    color: var(--bone-faint);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sec-n {
+    color: var(--accent);
+  }
+
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--rule-strong), transparent);
+  }
+
+  .sec-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s2) var(--s5);
+    margin-top: var(--s4);
+  }
+
+  h2 {
+    font-size: var(--step-4);
+  }
+
+  .sec-sub {
+    max-width: 60ch;
+    margin-top: var(--s3);
+    color: var(--bone-dim);
+    font-size: var(--step-1);
+  }
+</style>

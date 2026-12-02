@@ -124,6 +124,16 @@ Scan only the hosts that you are allowed to test.
 
 `from` and `to` are indexes into `actors`. `tone` is `call` (the default), `write` (a dashed arrow), or `evil` (red). The diagrams in the published writeups keep their data in `src/data/demos.ts`, so that the home page can reuse it.
 
+## Update the dossier
+
+The home page is a public dossier: who I am, what I work on, and the evidence for it. The file `src/data/dossier.ts` holds its facts.
+
+- `role` is the line under the name.
+- `focus` lists the areas that I work on. Each area names a tag, and the page shows the writeups with that tag as evidence.
+- `experience`, `credentials`, and `ctf` start empty. A section appears on the page, and in the index on the left, when its list has an entry. The file has an example for each list.
+- `contact` lists the ways to reach me. The first entry becomes the main button.
+- `cv` is optional. Put a PDF in `public/` and set `cv: '/cv.pdf'` to show a download button.
+
 ## Add an entry to the arsenal
 
 Create `src/content/arsenal/name.md`:

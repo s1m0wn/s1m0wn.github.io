@@ -3,34 +3,66 @@ import { getCollection } from 'astro:content';
 import FeaturedPost from '../components/FeaturedPost.astro';
 import Portal from '../components/Portal.astro';
 import PostRow from '../components/PostRow.astro';
+import SectionHead from '../components/SectionHead.astro';
 import ToolCard from '../components/ToolCard.astro';
+import Wordmark from '../components/Wordmark.astro';
 import StackViz from '../components/mdx/StackViz.astro';
 import { SITE } from '../consts';
 import { ret2win } from '../data/demos';
+import { dossier } from '../data/dossier';
 import Base from '../layouts/Base.astro';
-import { fmtMonthYear, getWriteups } from '../lib/posts';
+import { fmtLong, fmtMonthYear, getWriteups, isoDate } from '../lib/posts';
 
 const posts = await getWriteups();
 const [latest, ...older] = posts;
 const tools = (await getCollection('arsenal')).sort((a, b) => a.data.order - b.data.order);
 const first = posts.at(-1);
+
+// Each focus area shows its evidence: the writeups that carry its tag.
+const focus = dossier.focus.map((f) => ({ ...f, posts: posts.filter((p) => p.data.tags.includes(f.tag)) }));
+
+// A section appears only when it has something to show. The numbers follow the sections that appear.
+const sections = [
+  { id: 'writeups', label: 'Writeups', show: true },
+  { id: 'explainers', label: 'Explainers', show: true },
+  { id: 'focus', label: 'Focus', show: focus.length > 0 },
+  { id: 'arsenal', label: 'Arsenal', show: tools.length > 0 },
+  { id: 'experience', label: 'Experience', show: dossier.experience.length > 0 },
+  { id: 'credentials', label: 'Credentials', show: dossier.credentials.length > 0 },
+  { id: 'ctf', label: 'CTF record', show: dossier.ctf.length > 0 },
+  { id: 'contact', label: 'Contact', show: dossier.contact.length > 0 },
+].filter((s) => s.show);
+const num = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+const has = (id: string) => sections.some((s) => s.id === id);
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 ---
 
 <Base>
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="hero-mark"><span class="stamp">TLP:CLEAR</span> Public dossier</p>
-        <h1 class="hero-title">
-          <span class="line">I break</span>
-          <span class="line">things.</span>
-          <span class="line redacted">Then I</span>
-          <span class="line redacted">explain them.</span>
-        </h1>
+        <p class="file">
+          <span class="stamp">TLP:CLEAR</span>
+          <span>Public dossier</span>
+          {
+            latest && (
+              <span class="file-date">
+                Last entry <time datetime={isoDate(latest.data.date)}>{fmtLong(latest.data.date)}</time>
+              </span>
+            )
+          }
+        </p>
+        <h1 class="name"><span class="sr-only">s1m0wn</span><Wordmark /></h1>
+        <p class="role">{dossier.role}</p>
+        <p class="motto">
+          <span class="redacted">I break things.</span>
+          <span class="redacted">Then I explain them.</span>
+        </p>
         <p class="hero-lead">{SITE.description}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/writeups/">Read the writeups</a>
-          <a class="btn" href="/arsenal/">See the arsenal</a>
+          <a class="btn" href={SITE.github} rel="me noopener">GitHub</a>
+          {dossier.cv && <a class="btn" href={dossier.cv}>Download the CV</a>}
         </div>
       </div>
 
@@ -40,11 +72,7 @@ const first = posts.at(-1);
     </div>
 
     <div class="wrap">
-      <dl class="profile">
-        <div>
-          <dt>Alias</dt>
-          <dd translate="no">s1m0wn</dd>
-        </div>
+      <dl class="profile ticks">
         <div>
           <dt>Focus</dt>
           <dd>{SITE.focus.join(', ')}</dd>
@@ -53,10 +81,14 @@ const first = posts.at(-1);
           <dt>Tools</dt>
           <dd>{SITE.tools.join(', ')}</dd>
         </div>
+        <div>
+          <dt>Published</dt>
+          <dd>{count(posts.length, 'writeup', 'writeups')}, {count(tools.length, 'project', 'projects')}</dd>
+        </div>
         {
           first && (
             <div>
-              <dt>Publishing since</dt>
+              <dt>Active since</dt>
               <dd>{fmtMonthYear(first.data.date)}</dd>
             </div>
           )
@@ -65,150 +97,325 @@ const first = posts.at(-1);
     </div>
   </section>
 
-  <section class="section" aria-labelledby="latest">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 class="section-title" id="latest">Latest writeups</h2>
+  <div class="wrap body">
+    <nav class="rail" aria-label="Sections of the dossier">
+      <p class="rail-title">Dossier</p>
+      <ol data-toc>
         {
-          posts.length > 0 && (
-            <a class="link-more" href="/writeups/">
-              {posts.length > 1 ? `See all ${posts.length} writeups` : 'See all writeups'}
-            </a>
+          sections.map((s, i) => (
+            <li>
+              <a href={`#${s.id}`}>
+                <span class="rail-n">{String(i + 1).padStart(2, '0')}</span>
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="sections">
+      <section class="sec" id="writeups" aria-labelledby="writeups-title">
+        <SectionHead
+          id="writeups"
+          n={num('writeups')}
+          title="Writeups"
+          count={count(posts.length, 'entry', 'entries')}
+          sub="Challenges, low-level notes, and tools, each with the full reasoning."
+          href="/writeups/"
+          link="See all writeups"
+        />
+        {
+          latest ? (
+            <>
+              <FeaturedPost post={latest} />
+              {older.length > 0 && (
+                <ul class="rows">
+                  {older.slice(0, 4).map((post) => (
+                    <PostRow post={post} />
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <p class="empty">No writeups are published yet. The first one will appear here.</p>
           )
         }
-      </div>
+      </section>
 
-      {
-        latest ? (
-          <>
-            <FeaturedPost post={latest} />
-            {older.length > 0 && (
-              <ul class="rows">
-                {older.slice(0, 4).map((post) => (
-                  <PostRow post={post} />
-                ))}
-              </ul>
-            )}
-          </>
-        ) : (
-          <p class="empty">No writeups are published yet. The first one will appear here.</p>
-        )
-      }
-    </div>
-  </section>
-
-  <section class="section demo" aria-labelledby="motion">
-    <div class="wrap demo-grid">
-      <div class="demo-copy">
-        <h2 class="section-title" id="motion">Some ideas are clearer in motion</h2>
-        <p class="section-sub">
-          When text is not enough to explain an idea, I animate it. This is a classic stack buffer overflow. Each step
-          shows which bytes the payload writes and what they overwrite.
-        </p>
-        <p class="demo-from">
+      <section class="sec" id="explainers" aria-labelledby="explainers-title">
+        <SectionHead
+          id="explainers"
+          n={num('explainers')}
+          title="Some ideas are clearer in motion"
+          sub="When text is not enough to explain an idea, I animate it. This is a classic stack buffer overflow. Each step shows which bytes the payload writes and what they overwrite."
+        />
+        <StackViz {...ret2win} />
+        <p class="from">
           The example comes from <a href="/writeups/ctf-setup/#reverse-engineering-and-pwn">My CTF setup</a>, which has
           the full exploit.
         </p>
-      </div>
-      <StackViz {...ret2win} />
-    </div>
-  </section>
+      </section>
 
-  <section class="section" aria-labelledby="arsenal">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title" id="arsenal">Arsenal</h2>
-          <p class="section-sub">Tools, configuration, and projects that I publish.</p>
-        </div>
-        <a class="link-more" href="/arsenal/">See the full arsenal</a>
-      </div>
-      <div class="tools">
-        {tools.map((tool) => <ToolCard tool={tool} />)}
-      </div>
-    </div>
-  </section>
+      {
+        has('focus') && (
+          <section class="sec" id="focus" aria-labelledby="focus-title">
+            <SectionHead
+              id="focus"
+              n={num('focus')}
+              title="Focus"
+              count={count(focus.length, 'area', 'areas')}
+              sub="The areas that I work on. The evidence for each area is the list of writeups that cover it."
+            />
+            <ul class="focus">
+              {focus.map((f) => (
+                <li>
+                  <div class="focus-main">
+                    <h3>{f.name}</h3>
+                    {f.note && <p>{f.note}</p>}
+                  </div>
+                  <div class="focus-proof">
+                    <a class="chip" href={`/writeups/?tag=${f.tag}`}>
+                      #{f.tag}
+                    </a>
+                    {f.posts.length > 0 ? (
+                      <ul>
+                        {f.posts.slice(0, 3).map((p) => (
+                          <li>
+                            <a href={`/writeups/${p.id}/`}>{p.data.title}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p class="none">No writeups yet</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
 
-  <section class="section about" aria-labelledby="about">
-    <div class="wrap about-grid">
-      <h2 class="about-line" id="about">
-        I write so that the next person who gets stuck on the same problem does not have to start from zero.
-      </h2>
-      <div class="about-body">
-        <p>
-          I study offensive security and play capture the flag (CTF) competitions. This blog keeps the full reasoning,
-          including the attempts that failed: what I tried, why it did not work, and the moment when everything
-          changed.
-        </p>
-        <div class="about-actions">
-          <a class="btn" href="/about/">More about me</a>
-          <a class="btn" href={SITE.github} rel="me noopener">GitHub</a>
-        </div>
-      </div>
+      {
+        has('arsenal') && (
+          <section class="sec" id="arsenal" aria-labelledby="arsenal-title">
+            <SectionHead
+              id="arsenal"
+              n={num('arsenal')}
+              title="Arsenal"
+              count={count(tools.length, 'entry', 'entries')}
+              sub="Tools, configuration, and projects that I publish."
+              href="/arsenal/"
+              link="See the full arsenal"
+            />
+            <div class="tools">
+              {tools.map((tool) => (
+                <ToolCard tool={tool} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        has('experience') && (
+          <section class="sec" id="experience" aria-labelledby="experience-title">
+            <SectionHead
+              id="experience"
+              n={num('experience')}
+              title="Experience"
+              count={count(dossier.experience.length, 'role', 'roles')}
+            />
+            <ol class="timeline">
+              {dossier.experience.map((e) => (
+                <li>
+                  <p class="when">
+                    {e.start} to {e.end || 'now'}
+                  </p>
+                  <h3>
+                    {e.role}, {e.url ? <a href={e.url}>{e.org}</a> : e.org}
+                  </h3>
+                  {e.summary && <p class="what">{e.summary}</p>}
+                  {e.highlights && e.highlights.length > 0 && (
+                    <ul>
+                      {e.highlights.map((h) => (
+                        <li>{h}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        has('credentials') && (
+          <section class="sec" id="credentials" aria-labelledby="credentials-title">
+            <SectionHead
+              id="credentials"
+              n={num('credentials')}
+              title="Credentials"
+              count={count(dossier.credentials.length, 'entry', 'entries')}
+            />
+            <ul class="creds">
+              {dossier.credentials.map((c) => (
+                <li class="card">
+                  <p class="cred-status">{c.status === 'in progress' ? 'In progress' : 'Earned'}</p>
+                  <h3 translate="no">{c.name}</h3>
+                  <p class="cred-issuer">{c.year ? `${c.issuer}, ${c.year}` : c.issuer}</p>
+                  {c.url && (
+                    <a href={c.url} rel="noopener">
+                      Verify the credential
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        has('ctf') && (
+          <section class="sec" id="ctf" aria-labelledby="ctf-title">
+            <SectionHead
+              id="ctf"
+              n={num('ctf')}
+              title="CTF record"
+              count={count(dossier.ctf.length, 'result', 'results')}
+            />
+            <ul class="record">
+              {dossier.ctf.map((r) => (
+                <li>
+                  <span class="place">{r.place}</span>
+                  <span class="event">
+                    {r.url ? <a href={r.url}>{r.event}</a> : r.event}
+                    {(r.team || r.note) && <small>{[r.team, r.note].filter(Boolean).join(', ')}</small>}
+                  </span>
+                  <span class="year">{r.year}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        has('contact') && (
+          <section class="sec" id="contact" aria-labelledby="contact-title">
+            <SectionHead id="contact" n={num('contact')} title="Contact" />
+            <div class="contact card ticks">
+              <p class="contact-line">
+                I write so that the next person who gets stuck on the same problem does not have to start from zero.
+              </p>
+              <p class="contact-sub">
+                Do you have a question, a correction, or a team that needs a player? Write to me.
+              </p>
+              <div class="contact-actions">
+                {dossier.contact.map((c, i) => (
+                  <a class:list={['btn', { 'btn-primary': i === 0 }]} href={c.href} rel="me noopener">
+                    {c.label} <span translate="no">{c.handle}</span>
+                  </a>
+                ))}
+                <a class="btn" href="/about/">
+                  More about me
+                </a>
+              </div>
+            </div>
+          </section>
+        )
+      }
     </div>
-  </section>
+  </div>
 </Base>
 
 <style>
   /* ── hero ─────────────────────────────────────────────── */
   .hero {
     position: relative;
-    padding-block: clamp(2.2rem, 6vw, 5.5rem) var(--s7);
-    overflow: clip;
+    padding-block: clamp(2.2rem, 6vw, 5rem) var(--s6);
+    overflow-x: clip;
   }
 
   .hero-grid {
-    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     align-items: center;
     gap: var(--s6);
   }
 
-  .hero-mark {
+  .file {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--s3);
+    gap: var(--s2) var(--s3);
     margin-bottom: var(--s5);
     color: var(--bone-dim);
     font-size: var(--step--1);
+  }
+
+  .file-date {
+    padding-left: var(--s3);
+    border-left: 1px solid var(--rule-strong);
+    color: var(--bone-faint);
   }
 
   .hero-copy {
     container-type: inline-size;
   }
 
-  /* The size comes from the column width, so that "explain them." always fits on one line. */
-  .hero-title {
-    font-size: min(11.4cqi, 5.4rem);
+  .name {
+    line-height: 1;
+  }
+
+  .name :global(.wordmark) {
+    font-size: min(19cqi, 8.2rem);
     font-stretch: 116%;
-    font-weight: 760;
-    line-height: 0.93;
-    letter-spacing: -0.025em;
+    font-weight: 780;
+    letter-spacing: -0.03em;
   }
 
-  .hero-title .line {
+  .role {
+    margin-top: var(--s4);
+    color: var(--bone);
+    font-size: var(--step-3);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  /* The motto arrives redacted and is declassified once, on load. */
+  .motto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.4em;
+    margin-top: var(--s3);
+    color: var(--accent);
+    font-family: var(--display);
+    font-stretch: 108%;
+    font-weight: 650;
+    font-size: var(--step-2);
+  }
+
+  .redacted {
     position: relative;
-    display: block;
-    width: fit-content;
-    padding-bottom: 0.07em;
-    white-space: nowrap;
   }
 
-  /* The second sentence arrives redacted and is declassified once, on load. */
   .redacted::after {
     content: '';
     position: absolute;
-    inset: 0.05em -0.05em 0.02em;
-    border-radius: 4px;
+    inset: 0.05em -0.08em;
+    border-radius: 3px;
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: right center;
-    animation: declassify 680ms var(--ease-in-out) 360ms backwards;
+    animation: declassify 640ms var(--ease-in-out) 380ms backwards;
   }
 
   .redacted + .redacted::after {
-    animation-delay: 470ms;
+    animation-delay: 520ms;
   }
 
   @keyframes declassify {
@@ -221,21 +428,21 @@ const first = posts.at(-1);
     max-width: 46ch;
     margin-top: var(--s5);
     color: var(--bone-dim);
-    font-size: var(--step-2);
-    line-height: 1.45;
+    font-size: var(--step-1);
+    line-height: 1.55;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s4);
+    gap: var(--s3);
     margin-top: var(--s6);
   }
 
   .hero-portal {
     position: relative;
     justify-self: end;
-    width: min(100%, 520px);
+    width: min(100%, 500px);
     margin-right: clamp(-5rem, -4vw, 0rem);
   }
 
@@ -250,9 +457,7 @@ const first = posts.at(-1);
     pointer-events: none;
   }
 
-  /* ── profile ──────────────────────────────────────────── */
   .profile {
-    position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     margin: var(--s7) 0 0;
@@ -281,9 +486,70 @@ const first = posts.at(-1);
     font-size: var(--step-1);
   }
 
-  /* ── sections ─────────────────────────────────────────── */
+  /* ── the body: an index rail and the sections ─────────── */
+  .body {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: start;
+    margin-top: var(--s6);
+  }
+
+  .rail {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s6));
+    padding-top: var(--s7);
+    font-size: var(--step--1);
+  }
+
+  .rail-title {
+    margin-bottom: var(--s3);
+    color: var(--bone-faint);
+    font-weight: 650;
+  }
+
+  .rail ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--rule);
+  }
+
+  .rail a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s3);
+    margin-left: -1px;
+    padding: 0.42rem 0 0.42rem var(--s4);
+    border-left: 2px solid transparent;
+    color: var(--bone-faint);
+    text-decoration: none;
+    transition:
+      color var(--t-ui) ease,
+      border-color var(--t-ui) ease;
+  }
+
+  .rail-n {
+    font-family: var(--mono);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rail a[aria-current] {
+    border-left-color: var(--accent);
+    color: var(--bone);
+  }
+
+  .rail a[aria-current] .rail-n {
+    color: var(--accent);
+  }
+
+  .sec {
+    padding-block: var(--s7);
+  }
+
   .rows {
-    margin: var(--s7) 0 0;
+    margin: var(--s6) 0 0;
     padding: 0;
     list-style: none;
     border-bottom: 1px solid var(--rule);
@@ -296,30 +562,70 @@ const first = posts.at(-1);
     color: var(--bone-dim);
   }
 
-  .demo {
-    border-block: 1px solid var(--rule);
-  }
-
-  .demo-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    align-items: start;
-    gap: var(--s7);
-  }
-
-  .demo-copy {
-    position: sticky;
-    top: calc(var(--header-h) + var(--s6));
-  }
-
-  .demo-from {
-    margin-top: var(--s5);
+  .from {
+    margin-top: var(--s4);
     color: var(--bone-dim);
   }
 
-  .demo-from a {
-    color: var(--accent);
-    font-weight: 650;
+  .from a,
+  .focus-proof ul a,
+  .timeline a,
+  .creds a,
+  .record a {
+    color: var(--bone);
+    text-decoration-color: var(--accent);
+    transition: color var(--t-ui) ease;
+  }
+
+  /* ── focus ────────────────────────────────────────────── */
+  .focus {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .focus > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--s3) var(--s6);
+    padding-block: var(--s5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .focus h3 {
+    font-family: var(--text);
+    font-stretch: 100%;
+    font-size: var(--step-2);
+    line-height: 1.25;
+  }
+
+  .focus-main p {
+    margin-top: var(--s2);
+    color: var(--bone-dim);
+  }
+
+  .focus-proof {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s4);
+  }
+
+  .focus-proof .chip {
+    flex: none;
+    font-family: var(--mono);
+  }
+
+  .focus-proof ul {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .none {
+    color: var(--bone-faint);
   }
 
   .tools {
@@ -328,46 +634,189 @@ const first = posts.at(-1);
     gap: var(--s5);
   }
 
-  .about-grid {
+  /* ── experience ───────────────────────────────────────── */
+  .timeline {
+    margin: 0;
+    padding: 0 0 0 var(--s5);
+    list-style: none;
+    border-left: 1px solid var(--rule-strong);
+  }
+
+  .timeline > li {
+    position: relative;
+    padding-bottom: var(--s6);
+  }
+
+  .timeline > li::before {
+    content: '';
+    position: absolute;
+    top: 0.45em;
+    left: calc(var(--s5) * -1 - 5px);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .when {
+    color: var(--bone-faint);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+  }
+
+  .timeline h3 {
+    margin-top: var(--s1);
+    font-family: var(--text);
+    font-stretch: 100%;
+    font-size: var(--step-2);
+  }
+
+  .what,
+  .timeline ul {
+    margin-top: var(--s2);
+    color: var(--bone-dim);
+  }
+
+  .timeline ul {
+    padding-left: 1.2rem;
+  }
+
+  /* ── credentials ──────────────────────────────────────── */
+  .creds {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: var(--s7);
-    align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--s4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .about-line {
+  .creds > li {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s5);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+  }
+
+  .cred-status,
+  .cred-issuer {
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+  }
+
+  .creds h3 {
+    font-size: var(--step-3);
+  }
+
+  /* ── CTF record ───────────────────────────────────────── */
+  .record {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .record > li {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    gap: var(--s4);
+    align-items: baseline;
+    padding-block: var(--s4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .place {
+    color: var(--accent);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: var(--step-1);
+  }
+
+  .event {
+    font-weight: 650;
+  }
+
+  .event small {
+    display: block;
+    color: var(--bone-faint);
+    font-size: var(--step--1);
+    font-weight: 400;
+  }
+
+  .year {
+    color: var(--bone-faint);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+  }
+
+  /* ── contact ──────────────────────────────────────────── */
+  .contact {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-lg);
+    background: var(--ink-raised);
+  }
+
+  .contact-line {
+    max-width: 24ch;
+    font-family: var(--display);
+    font-stretch: 108%;
+    font-weight: 700;
     font-size: var(--step-4);
-    font-stretch: 105%;
     line-height: 1.12;
+    text-wrap: balance;
   }
 
-  .about-body p {
+  .contact-sub {
+    max-width: 52ch;
+    margin-top: var(--s4);
     color: var(--bone-dim);
     font-size: var(--step-1);
   }
 
-  .about-actions {
+  .contact-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s3);
     margin-top: var(--s5);
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .rail a:hover,
+    .from a:hover,
+    .focus-proof ul a:hover,
+    .timeline a:hover,
+    .creds a:hover,
+    .record a:hover {
+      color: var(--accent);
+    }
+  }
+
+  @media (max-width: 1099px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rail {
+      display: none;
+    }
+  }
+
   @media (max-width: 900px) {
-    .hero-grid,
-    .demo-grid,
-    .about-grid {
+    .hero-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
     .hero-portal {
       justify-self: center;
-      width: min(78vw, 360px);
+      width: min(72vw, 340px);
       margin-right: 0;
     }
 
-    .demo-copy {
-      position: static;
+    .focus > li {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -382,6 +831,19 @@ const first = posts.at(-1);
 
     .profile > div:nth-child(n + 3) {
       border-top: 1px solid var(--rule);
+    }
+
+    .file-date {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .record > li {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+
+    .year {
+      grid-column: 2;
     }
   }
 </style>

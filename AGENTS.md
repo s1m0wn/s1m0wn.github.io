@@ -18,6 +18,7 @@ There is no test suite and no linter. To verify a change, run `npm run build`, t
 - `src/content/writeups/` holds the writeups (`YYYY-MM-DD-slug.md` or `.mdx`). `src/content/arsenal/` holds the tools. `src/content.config.ts` holds both schemas.
 - `src/components/mdx/` holds the components that writeups can use: `StackViz`, `Flow`, `AttackPath`, `Flag`, `Callout`. `README.md` documents their props.
 - `src/data/demos.ts` holds the data of the published diagrams.
+- `src/data/dossier.ts` holds the facts of the home page: role, focus, experience, credentials, CTF results, and contact. A section with an empty list does not render.
 - `src/styles/tokens.css` holds every color, size, and motion curve. Do not hardcode a value that has a token.
 - `src/scripts/stepper.ts` is the engine for step-by-step components. `src/scripts/portal.ts` is the WebGL portal.
 

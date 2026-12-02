@@ -338,14 +338,45 @@ a.chip {
   opacity: 0.55;
 }
 
+/* Corner marks, as on a printed file. Used on a few key panels. */
+.ticks {
+  position: relative;
+}
+
+.ticks::before,
+.ticks::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--accent);
+  pointer-events: none;
+}
+
+.ticks::before {
+  top: -1px;
+  left: -1px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: var(--r-lg);
+}
+
+.ticks::after {
+  right: -1px;
+  bottom: -1px;
+  border-top: 0;
+  border-left: 0;
+  border-bottom-right-radius: var(--r-lg);
+}
+
 /* Frosted panels: the sky shows through, blurred. */
-:is(.viz, .tool, .featured, .profile, .dossier, .path, .callout, .target, .fix, .pager-link, .palette) {
+:is(.viz, .tool, .featured, .profile, .dossier, .path, .callout, .target, .fix, .pager-link, .palette, .card) {
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
 }
 
 @media (max-width: 760px) {
-  :is(.viz, .tool, .featured, .profile, .dossier, .path, .callout, .target, .fix, .pager-link) {
+  :is(.viz, .tool, .featured, .profile, .dossier, .path, .callout, .target, .fix, .pager-link, .card) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

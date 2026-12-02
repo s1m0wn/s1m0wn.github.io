@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../consts';
+import { dossier } from '../data/dossier';
 import Base from '../layouts/Base.astro';
 import { fmtMonthYear, getWriteups } from '../lib/posts';
 
@@ -23,7 +24,7 @@ const first = posts.at(-1);
           </div>
           <div>
             <dt>Role</dt>
-            <dd>Offensive security student, CTF player</dd>
+            <dd>{dossier.role}</dd>
           </div>
           <div>
             <dt>Focus</dt>
