@@ -40,6 +40,8 @@ export interface Credential {
 
 export interface CtfResult {
   event: string;
+  /** A short name for the facts panel at the top of the home page. */
+  short?: string;
   year: string;
   /** For example "1st", "Top 10", or "Finalist". */
   place: string;
@@ -55,10 +57,17 @@ export interface Contact {
 }
 
 export const dossier = {
+  /** Optional: the real name, shown under the alias. Leave empty to show only the alias. */
+  name: 'Simon Claros',
+  /** One or two sentences for the top of the home page. */
+  summary:
+    'I find and exploit security flaws, and I play CTF with the Fluid Attacks team. This site holds my writeups, with the full reasoning: what I tried, why it failed, and how it ended.',
   role: 'Offensive Security Pentester',
   /** Optional: the current employer, shown under the role. */
   org: 'Fluid Attacks',
   orgUrl: 'https://fluidattacks.com',
+  /** Optional: where the author is based. */
+  location: 'Medellín, Colombia',
   /** Optional: a path to a PDF in public/, for example "/cv.pdf". */
   cv: '',
 
@@ -116,6 +125,7 @@ export const dossier = {
   ctf: [
     {
       event: 'Kaspersky {CTF} 2026: North America, South America, and the Caribbean',
+      short: 'Kaspersky {CTF} 2026',
       year: '2026',
       place: '1st',
       team: 'Fluid Attacks',

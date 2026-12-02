@@ -1,6 +1,6 @@
 export const SITE = {
   name: 's1m0wn',
-  title: 's1m0wn: offensive security, writeups, and tools',
+  title: 'Simon Claros (s1m0wn): Offensive Security Pentester',
   description:
     'CTF writeups, reverse engineering, and low-level notes, with the full reasoning: what I tried, why it failed, and how it ended.',
   url: 'https://s1m0wn.github.io',

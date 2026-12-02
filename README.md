@@ -128,11 +128,15 @@ Scan only the hosts that you are allowed to test.
 
 The home page is a public dossier: who I am, what I work on, and the evidence for it. The file `src/data/dossier.ts` holds its facts.
 
-- `role` is the line under the name.
+- `name` is the real name, shown under the alias. Leave it empty to show only the alias.
+- `summary` is the short text at the top of the page.
+- `role` and `org` are the job title and the employer.
 - `focus` lists the areas that I work on. Each area names a tag, and the page shows the writeups with that tag as evidence.
 - `experience`, `credentials`, and `ctf` are lists. A section appears on the page, and in the index on the left, when its list has an entry. The file has an example for each list.
 - To show the official badge of a certification, put the image in `public/badges/` and set `badge: '/badges/name.svg'` on the entry.
 - `contact` lists the ways to reach me. The first entry becomes the main button.
+- `location` is optional. The facts panel at the top shows it.
+- The home page lists the proof first: credentials, CTF results, and experience. The writeups and the tools follow.
 - `cv` is optional. Put a PDF in `public/` and set `cv: '/cv.pdf'` to show a download button.
 
 ## Add an entry to the arsenal

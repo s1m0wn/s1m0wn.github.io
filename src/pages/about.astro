@@ -18,14 +18,38 @@ const first = posts.at(-1);
     <div class="grid">
       <aside class="dossier" aria-label="Profile">
         <dl>
+          {
+            dossier.name && (
+              <div>
+                <dt>Name</dt>
+                <dd>{dossier.name}</dd>
+              </div>
+            )
+          }
           <div>
             <dt>Alias</dt>
             <dd translate="no">s1m0wn</dd>
           </div>
           <div>
             <dt>Role</dt>
-            <dd>{dossier.role}</dd>
+            <dd>{dossier.org ? `${dossier.role} at ${dossier.org}` : dossier.role}</dd>
           </div>
+          {
+            dossier.location && (
+              <div>
+                <dt>Based in</dt>
+                <dd>{dossier.location}</dd>
+              </div>
+            )
+          }
+          {
+            dossier.credentials.length > 0 && (
+              <div>
+                <dt>Certifications</dt>
+                <dd translate="no">{dossier.credentials.map((c) => c.name).join(', ')}</dd>
+              </div>
+            )
+          }
           <div>
             <dt>Focus</dt>
             <dd>{SITE.focus.join(', ')}</dd>
@@ -44,7 +68,13 @@ const first = posts.at(-1);
           }
           <div>
             <dt>Contact</dt>
-            <dd><a href={SITE.github} rel="me noopener">github.com/s1m0wn</a></dd>
+            <dd class="links">
+              {dossier.contact.map((c) => (
+                <a href={c.href} rel="me noopener">
+                  {c.label}
+                </a>
+              ))}
+            </dd>
           </div>
         </dl>
       </aside>
@@ -86,8 +116,17 @@ const first = posts.at(-1);
 
         <h2 id="contact">Contact</h2>
         <p>
-          The fastest way to reach me is GitHub: <a href={SITE.github} rel="me noopener">@s1m0wn</a>. You can also open
-          an issue in the <a href={SITE.repo} rel="noopener">repository of this blog</a>.
+          You can reach me on{' '}
+          {dossier.contact.map((c, i) => (
+            <>
+              {i > 0 && ' or '}
+              <a href={c.href} rel="me noopener">
+                {c.label}
+              </a>
+            </>
+          ))}
+          . For a correction to a writeup, open an issue in the
+          <a href={SITE.repo} rel="noopener">repository of this blog</a>.
         </p>
         <blockquote>
           <p>If something on this site helped you, good. If you found an error, even better: open an issue.</p>
@@ -158,7 +197,14 @@ const first = posts.at(-1);
   }
 
   .dossier a {
-    color: var(--accent);
+    color: var(--bone);
+    text-decoration-color: var(--accent);
+  }
+
+  .dossier .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s4);
   }
 
   .lead {
