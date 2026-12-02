@@ -130,7 +130,8 @@ The home page is a public dossier: who I am, what I work on, and the evidence fo
 
 - `role` is the line under the name.
 - `focus` lists the areas that I work on. Each area names a tag, and the page shows the writeups with that tag as evidence.
-- `experience`, `credentials`, and `ctf` start empty. A section appears on the page, and in the index on the left, when its list has an entry. The file has an example for each list.
+- `experience`, `credentials`, and `ctf` are lists. A section appears on the page, and in the index on the left, when its list has an entry. The file has an example for each list.
+- To show the official badge of a certification, put the image in `public/badges/` and set `badge: '/badges/name.svg'` on the entry.
 - `contact` lists the ways to reach me. The first entry becomes the main button.
 - `cv` is optional. Put a PDF in `public/` and set `cv: '/cv.pdf'` to show a download button.
 

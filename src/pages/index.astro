@@ -53,7 +53,19 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
           }
         </p>
         <h1 class="name"><span class="sr-only">s1m0wn</span><Wordmark /></h1>
-        <p class="role">{dossier.role}</p>
+        <p class="role">
+          {dossier.role}
+          {
+            dossier.org && (
+              <span class="org">
+                at{' '}
+                <a href={dossier.orgUrl} rel="noopener">
+                  {dossier.org}
+                </a>
+              </span>
+            )
+          }
+        </p>
         <p class="motto">
           <span class="redacted">I break things.</span>
           <span class="redacted">Then I explain them.</span>
@@ -77,10 +89,24 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
           <dt>Focus</dt>
           <dd>{SITE.focus.join(', ')}</dd>
         </div>
-        <div>
-          <dt>Tools</dt>
-          <dd>{SITE.tools.join(', ')}</dd>
-        </div>
+        {
+          dossier.credentials.length > 0 ? (
+            <div>
+              <dt>Certifications</dt>
+              <dd translate="no">
+                {dossier.credentials
+                  .filter((c) => c.status !== 'in progress')
+                  .map((c) => c.name)
+                  .join(', ')}
+              </dd>
+            </div>
+          ) : (
+            <div>
+              <dt>Tools</dt>
+              <dd>{SITE.tools.join(', ')}</dd>
+            </div>
+          )
+        }
         <div>
           <dt>Published</dt>
           <dd>{count(posts.length, 'writeup', 'writeups')}, {count(tools.length, 'project', 'projects')}</dd>
@@ -230,9 +256,11 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
             <ol class="timeline">
               {dossier.experience.map((e) => (
                 <li>
-                  <p class="when">
-                    {e.start} to {e.end || 'now'}
-                  </p>
+                  {e.start && (
+                    <p class="when">
+                      {e.start} to {e.end || 'now'}
+                    </p>
+                  )}
                   <h3>
                     {e.role}, {e.url ? <a href={e.url}>{e.org}</a> : e.org}
                   </h3>
@@ -263,9 +291,17 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
             <ul class="creds">
               {dossier.credentials.map((c) => (
                 <li class="card">
-                  <p class="cred-status">{c.status === 'in progress' ? 'In progress' : 'Earned'}</p>
+                  {c.badge ? (
+                    <img class="cred-badge" src={c.badge} alt="" width="120" height="120" loading="lazy" />
+                  ) : (
+                    <span class="cred-badge cred-blank" aria-hidden="true" />
+                  )}
                   <h3 translate="no">{c.name}</h3>
-                  <p class="cred-issuer">{c.year ? `${c.issuer}, ${c.year}` : c.issuer}</p>
+                  {c.title && <p class="cred-title">{c.title}</p>}
+                  <p class="cred-issuer">
+                    {c.year ? `${c.issuer}, ${c.year}` : c.issuer}
+                    {c.status === 'in progress' && <span class="cred-wip">In progress</span>}
+                  </p>
                   {c.url && (
                     <a href={c.url} rel="noopener">
                       Verify the credential
@@ -384,6 +420,19 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
     font-size: var(--step-3);
     font-weight: 650;
     line-height: 1.2;
+  }
+
+  .org {
+    display: block;
+    margin-top: var(--s1);
+    color: var(--bone-dim);
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+
+  .org a {
+    color: var(--bone);
+    text-decoration-color: var(--accent);
   }
 
   /* The motto arrives redacted and is declassified once, on load. */
@@ -693,6 +742,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
   .creds > li {
     display: grid;
+    align-content: start;
     gap: var(--s2);
     padding: var(--s5);
     border: 1px solid var(--rule);
@@ -700,13 +750,46 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
     background: var(--ink-raised);
   }
 
-  .cred-status,
+  /* The official badge of the certification, on a small stage. */
+  .cred-badge {
+    width: 7.5rem;
+    height: 7.5rem;
+    margin-bottom: var(--s3);
+    object-fit: contain;
+    filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.45));
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .cred-blank {
+    border: 1px dashed var(--rule-strong);
+    border-radius: 50%;
+    filter: none;
+  }
+
+  .cred-title {
+    color: var(--bone-dim);
+    line-height: 1.35;
+  }
+
   .cred-issuer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
     color: var(--bone-faint);
     font-size: var(--step--1);
   }
 
+  .cred-wip {
+    padding: 0.05em 0.5em;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+  }
+
   .creds h3 {
+    font-family: var(--text);
+    font-stretch: 100%;
+    font-weight: 750;
     font-size: var(--step-3);
   }
 
@@ -784,6 +867,10 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .creds > li:hover .cred-badge {
+      transform: translateY(-3px) scale(1.03);
+    }
+
     .rail a:hover,
     .from a:hover,
     .focus-proof ul a:hover,
